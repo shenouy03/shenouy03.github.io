@@ -19,23 +19,195 @@
   <meta name="twitter:description" content="Aesthetic Portrait Reshooting with Video Action Simulators — interactive closed-loop reshooting with 7 single-action LoRA video adapters.">
   <meta name="twitter:image" content="https://shenouy03.github.io/simshoot/assets/media/og-preview.jpg">
   <link rel="icon" href="assets/media/favicon.png" type="image/png">
+  <link
+    rel="preload"
+    as="image"
+    type="image/webp"
+    href="assets/media/cover-world-25d-4k.webp?v=20261211"
+    media="(min-width: 761px)">
   <link rel="stylesheet" href="assets/katex/katex.min.css?v=5">
   <link rel="stylesheet" href="assets/style.css?v=5">
   <link rel="stylesheet" href="assets/project.css?v=8">
+  <link rel="stylesheet" href="assets/studio.css?v=20261211">
+  <script>
+    if (!/^#(top|paper|sec-)/.test(window.location.hash)) {
+      document.documentElement.classList.add('in-studio-cover');
+    }
+  </script>
   <script src="assets/katex/katex.min.js?v=5" defer></script>
   <script src="assets/katex/auto-render.min.js?v=5" defer></script>
   <script src="assets/data.js?v=10" defer></script>
-  <script src="assets/app.js?v=10" defer></script>
+  <script src="assets/app.js?v=20261211" defer></script>
   <script src="assets/project.js?v=10" defer></script>
+  <script src="assets/studio-data.js?v=20261211" defer></script>
+  <script src="assets/studio.js?v=20261211" defer></script>
 </head>
 <body>
+  <script>
+    if (document.documentElement.classList.contains('in-studio-cover')) {
+      document.body.classList.add('in-studio-cover');
+    }
+  </script>
 
+  <!-- ======================================================================
+       FULL-SCREEN INTERACTIVE COVER ("BEFORE THE SHUTTER")
+       ====================================================================== -->
+  <section class="studio-cover" id="studio-cover" aria-label="SimShoot Interactive Cover">
+    <div class="world-viewport" id="world-viewport">
+      <div class="world-artboard" id="world-artboard">
+        <picture>
+          <source
+            media="(min-width: 761px)"
+            type="image/webp"
+            srcset="assets/media/cover-world-25d-4k.webp?v=20261211">
+          <source
+            type="image/webp"
+            srcset="assets/media/cover-world-25d.webp?v=20261211 1920w, assets/media/cover-world-25d@2x.webp?v=20261211 2688w"
+            sizes="100vw">
+          <img
+            class="world-art-img"
+            src="assets/media/cover-world-25d.jpg?v=20261211"
+            width="3840"
+            height="2160"
+            alt="SimShoot interactive cover connecting 8 real AesReShot-Eval portrait shoots"
+            fetchpriority="high"
+            decoding="async">
+        </picture>
+        <div class="world-vignette" aria-hidden="true"></div>
+
+        <!-- Dynamic Vector Camera Frustums, Orbit Arcs, Aperture Rings & Lighting Cones -->
+        <svg class="world-rig-svg" id="world-rig-svg" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+        <!-- Interactive Photoshoot Scene Hotspots -->
+        <div class="world-nodes" id="world-nodes" role="group" aria-label="Explore 8 interactive portrait reshooting scenes"></div>
+      </div>
+    </div>
+
+    <!-- Dynamic Callout Leader Line connecting Hovered 3D Camera Rig -> Preview Card -->
+    <svg class="world-leader-svg" id="world-leader-svg" aria-hidden="true"></svg>
+
+    <!-- Floating Studio Brand & Control HUD -->
+    <div class="studio-hud">
+      <!-- Upper-Center Minimalist Brand & Entry Card -->
+      <div class="hud-brand">
+        <div class="hud-brand-top">
+          <img class="hud-logo" src="assets/media/simshoot-logo.svg" alt="SimShoot">
+        </div>
+        <h2 class="hud-title">Edit the <span>Shoot</span>, Not the Shot</h2>
+        <p class="hud-sub">Aesthetic Portrait Reshooting with Video Action Simulators</p>
+        <div class="hud-actions">
+          <button type="button" class="hud-btn-more" id="btn-enter-paper">
+            <span>More &middot; Full Paper &amp; Page</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+        <p class="hud-hint">
+          <span class="hud-hint-dot" aria-hidden="true"></span>
+          <span>Hover to preview &middot; Click any scene to explore</span>
+        </p>
+      </div>
+
+      <!-- Unified Right-Docked Full-Portrait Live Action Sequencer Card -->
+      <aside class="world-preview-card" id="world-preview-card" data-side="right" aria-live="polite">
+        <div class="wpc-head">
+          <div class="wpc-head-main">
+            <div class="wpc-meta">
+              <span class="wpc-track targeted" id="wpc-track">Targeted</span>
+              <span class="wpc-cid" id="wpc-cid">Case #01080</span>
+              <span class="wpc-live-dot" id="wpc-live-pill">LIVE ACTIONS</span>
+            </div>
+            <h3 class="wpc-title" id="wpc-title">02 &middot; Rooftop Cafe Terrace</h3>
+          </div>
+          <div class="wpc-head-actions">
+            <button type="button" class="wpc-play-toggle" id="wpc-play-btn" title="Pause or resume live action rollout" aria-label="Pause or resume live action rollout">&#10074;&#10074;</button>
+            <button type="button" class="wpc-close" id="wpc-close-btn" aria-label="Close preview">&times;</button>
+          </div>
+        </div>
+
+        <!-- 1. Multi-Round Photoshoot Action Stepper (R1 -> R2 -> R3 -> Stop) -->
+        <div class="wpc-stepper" id="wpc-stepper" role="tablist" aria-label="Photoshoot editing actions"></div>
+
+        <!-- 2. Two-Column Full-Portrait Stage (Left: 100% Uncropped 768x1120 Frame | Right: Coach + 35mm Strip + State Chain) -->
+        <div class="wpc-body-grid">
+          <div class="wpc-stage" id="wpc-stage" title="Click to open full project-page walkthrough">
+            <video id="wpc-video" muted playsinline preload="metadata"></video>
+            <img id="wpc-still" class="wpc-still" alt="Simulated photoshoot frame">
+            <div class="wpc-shutter" id="wpc-shutter" aria-hidden="true"></div>
+
+            <div class="wpc-hud-top">
+              <span class="wpc-phase-badge" id="wpc-phase-badge">R1 &middot; Pose</span>
+              <div class="wpc-extent-pill" id="wpc-extent-pill">
+                <span id="wpc-frame-counter">F00/38</span>
+                <span class="wpc-extent-bar" aria-hidden="true">
+                  <span class="wpc-extent-fill" id="wpc-extent-fill"></span>
+                  <span class="wpc-extent-sweet" id="wpc-extent-sweet"></span>
+                </span>
+              </div>
+            </div>
+
+            <div class="wpc-hold-toast" id="wpc-hold-toast" aria-hidden="true"></div>
+          </div>
+
+          <div class="wpc-side-col">
+            <!-- Live 3-Module Coach Banner (Planner -> 39-Frame Simulator -> Selector) -->
+            <div class="wpc-coach" id="wpc-coach" data-role="planner">
+              <span class="wpc-coach-avatar" id="wpc-coach-avatar" aria-hidden="true"></span>
+              <div class="wpc-coach-body">
+                <div class="wpc-coach-kicker" id="wpc-coach-kicker">Step 1 &middot; VLM Planner</div>
+                <div class="wpc-coach-line" id="wpc-coach-line"></div>
+              </div>
+            </div>
+
+            <!-- Authentic 35mm Sprocket 5-Frame Full-Portrait Candidate Strip + Gliding Selector Bracket -->
+            <div class="wpc-film-wrap" id="wpc-film-wrap">
+              <div class="wpc-film-head">
+                <span id="wpc-film-title">35mm Trajectory</span>
+                <span class="wpc-film-stage" id="wpc-film-stage">Coarse 5-Frame</span>
+              </div>
+              <div class="wpc-filmstrip">
+                <div class="wpc-sprockets" aria-hidden="true"></div>
+                <div class="wpc-film-grid-wrap">
+                  <div class="wpc-film-grid" id="wpc-film-grid"></div>
+                  <div class="wpc-scan-bracket" id="wpc-scan-bracket" aria-hidden="true"></div>
+                </div>
+                <div class="wpc-sprockets" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <!-- Progressive Photoshoot State Chain (S0 -> S1 -> S2 -> S3) -->
+            <div class="wpc-evo" id="wpc-evo" aria-label="Committed photoshoot state progression"></div>
+
+            <button type="button" class="wpc-open-btn" id="wpc-open-btn">
+              <span>Open Full Walkthrough Studio</span>
+              <span aria-hidden="true">&#8599;</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Bottom Quick-Select 8-Scene Filmstrip Dock -->
+      <div class="hud-dock-wrap">
+        <div class="hud-dock" id="world-dock" aria-label="Quick jump to any of the 8 cover scenes"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Academic-Demo-Video Style Multi-Round Reshooting Studio Modal -->
+  <dialog id="studio-modal" class="studio-modal" aria-label="Interactive Multi-Round Reshooting Studio"></dialog>
+
+  <div class="academic-page-root" id="academic-page-root">
   <!-- STICKY TOP NAVIGATION -->
   <nav class="sticky-nav" id="sticky-nav" aria-label="Primary sections">
     <div class="sticky-nav-inner">
-      <a class="sticky-brand" href="#top" aria-label="SimShoot home">
-        <img src="assets/media/simshoot-logo.svg" alt="SimShoot">
-      </a>
+      <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+        <a class="sticky-brand" href="#top" aria-label="SimShoot home">
+          <img src="assets/media/simshoot-logo.svg" alt="SimShoot">
+        </a>
+        <button type="button" class="nav-studio-btn" id="btn-return-studio" title="Return to Cover">
+          <span class="nav-studio-dot" aria-hidden="true"></span>
+          <span>Cover</span>
+        </button>
+      </div>
       <div class="sticky-links" id="sticky-links">
         <a href="#sec-video">Video</a>
         <a href="#sec-abstract">Abstract</a>
@@ -468,6 +640,7 @@
       </p>
     </div>
   </footer>
+  </div><!-- /.academic-page-root -->
 
   <a href="#top" class="back-top" id="back-top" aria-label="Back to top">&uarr; Top</a>
 

@@ -1052,20 +1052,26 @@ function initB4BSection() {
   draw();
 }
 
-/* ---------- INTERACTIVE ROLLOUT STUDIO ---------- */
-let runIdx = 0;
-let runStepIdx = 0;
-let runRailStateIdx = 0;
-let runAutoPlay = true;      // Guided Auto-Play enabled by default
-let runUserPaused = false;   // Respect explicit user pause across case switches
-let runAutoFinished = false; // True once auto-play has naturally reached Stop
-let runRenderEpoch = 0;
-let prevRunPillGeom = null; // { caseIdx, left, top, width, height } for sliding capsule transition
+/* ---------- INTERACTIVE ROLLOUT STUDIO (Shared by #sec-runs & Cover Modal) ---------- */
+function mountRunsStudio({
+  tabs,
+  stage,
+  runs,
+  initialIdx = 0,
+  initialStepIdx = 0,
+  useViewportObserver = true,
+  formatTab = null,
+} = {}) {
+  if (!tabs || !stage || !runs || !runs.length) return { cleanup() {} };
 
-function initRunsSection() {
-  const tabs = document.querySelector('#runs-tabs');
-  const stage = document.querySelector('#runs-stage');
-  const runs = DATA.full_runs;
+  let runIdx = Math.max(0, Math.min(runs.length - 1, initialIdx));
+  let runStepIdx = Math.max(0, initialStepIdx);
+  let runRailStateIdx = 0;
+  let runAutoPlay = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let runUserPaused = false;
+  let runAutoFinished = false;
+  let runRenderEpoch = 0;
+  let prevRunPillGeom = null;
 
   const ICO_PLANNER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2003 2.79553C15.8175 3.1709 18.6855 5.82178 19.0824 9.15718L21.5001 12.6499L19.132 13.5693V18.0499H15.224V20.7499H6.43108V18.2662C6.43108 14.5352 4.2549 14.4032 3.65283 11.5568M6.5 2.75L6.8395 3.47746C7.23684 4.32882 7.92118 5.01316 8.77254 5.4105L9.5 5.75L8.77254 6.0895C7.92118 6.48684 7.23684 7.17118 6.83951 8.02254L6.5 8.75L6.1605 8.02254C5.76316 7.17118 5.07882 6.48684 4.22746 6.08951L3.5 5.75L4.22746 5.4105C5.07882 5.01316 5.76316 4.32882 6.1605 3.47746L6.5 2.75Z"/></svg>';
   const ICO_SIM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5312 4H4V20H20V12.4688M15.5 12L9.5 15.5L9.5 8.5L15.5 12ZM18 3L18.3395 3.72746C18.7368 4.57882 19.4212 5.26316 20.2725 5.6605L21 6L20.2725 6.3395C19.4212 6.73684 18.7368 7.42118 18.3395 8.27254L18 9L17.6605 8.27254C17.2632 7.42118 16.5788 6.73684 15.7275 6.33951L15 6L15.7275 5.6605C16.5788 5.26316 17.2632 4.57882 17.6605 3.72746L18 3Z"/></svg>';
@@ -1134,11 +1140,19 @@ function initRunsSection() {
         }
         draw();
       }, 'tab-btn' + (i === runIdx ? ' active' : ''));
-      const caseLbl = `${r.display_id || `Case ${i + 1}`} · ${r.case_id}`;
-      b.append(
-        el('span', 'tcode', caseLbl),
-        el('span', '', stripIdPrefix(r.short_label, r.case_id)),
-      );
+      const customTab = typeof formatTab === 'function' ? formatTab(r, i) : null;
+      if (customTab) {
+        b.append(
+          el('span', 'tcode', customTab.code),
+          el('span', '', customTab.title),
+        );
+      } else {
+        const caseLbl = `${r.display_id || `Case ${i + 1}`} · ${r.case_id}`;
+        b.append(
+          el('span', 'tcode', caseLbl),
+          el('span', '', stripIdPrefix(r.short_label, r.case_id)),
+        );
+      }
       tabs.append(b);
     });
 
@@ -2306,7 +2320,7 @@ function initRunsSection() {
       updateReadoutForFrame(chosenFrameObj ? chosenFrameObj.frame_index : 0, chosenFrameObj);
 
       // Observe viewport visibility so Auto-Play starts politely once the walkthrough section is visible (and pauses if scrolled away)
-      if ('IntersectionObserver' in window) {
+      if (useViewportObserver && 'IntersectionObserver' in window) {
         activeObserver = new IntersectionObserver(entries => {
           if (myEpoch !== runRenderEpoch) return;
           for (const ent of entries) {
@@ -2333,11 +2347,14 @@ function initRunsSection() {
           }
         }, { threshold: 0.2 });
         activeObserver.observe(panel);
-      } else if (runAutoPlay) {
-        runGuidedRound();
       } else {
-        startPlay({ loop: true });
-        if (rd.refined) startManualTwoStageLoop();
+        inViewport = true;
+        if (runAutoPlay) {
+          runGuidedRound();
+        } else {
+          startPlay({ loop: true });
+          if (rd.refined) startManualTwoStageLoop();
+        }
       }
     }
 
@@ -2400,7 +2417,29 @@ function initRunsSection() {
     }
   }
 
+  if (initialStepIdx > 0 && runs[runIdx]) {
+    const simRounds = (runs[runIdx].rounds || []).filter(rd => !rd.is_stop);
+    if (runStepIdx < simRounds.length) {
+      runRailStateIdx = simRounds[runStepIdx].state_in || 0;
+    } else {
+      runRailStateIdx = (runs[runIdx].states || []).length - 1;
+    }
+  }
   draw();
+  return {
+    getRunIdx: () => runIdx,
+    cleanup: cleanupAll,
+  };
+}
+window.mountRunsStudio = mountRunsStudio;
+
+function initRunsSection() {
+  mountRunsStudio({
+    tabs: document.querySelector('#runs-tabs'),
+    stage: document.querySelector('#runs-stage'),
+    runs: DATA.full_runs,
+    useViewportObserver: true,
+  });
 }
 
 /* ---------- Boot ---------- */
