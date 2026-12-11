@@ -12,7 +12,7 @@ window.SIMSHOOT_GALLERY = {
           "summary": "Raising the viewpoint from road level to chest height requires 3D perspective synthesis; our cam_orbit LoRA elevates cleanly while pretrained H3 produces virtually no viewpoint change.",
           "failure_tag": "Native H3 Failure: No Viewpoint Shift",
           "action_id": "camera.orbit_elevation(direction=higher)",
-          "input_img": "assets/media/img/2af0dfe74b6be1e6ca09-w760.jpg",
+          "input_img": "assets/media/img/2af0dfe74b6be1e6ca09-w760.webp",
           "input_note": "Starting frame F0 for Round 1. Identical prompt and noise schedule are passed to both simulators.",
           "lora_video": "assets/media/vid/24ebc0e4f32c06a175ca.mp4",
           "vanilla_video": "assets/media/vid/04a343188ab9553e7110.mp4",
@@ -35,7 +35,7 @@ window.SIMSHOOT_GALLERY = {
           "summary": "Our cam_translate LoRA executes a smooth horizontal reframe (camera.reframe_x) toward image-left, opening clean water margin past her raised elbow while keeping her face, parted lips, and hands steady (accepted at F12); pretrained H3 shifts less and introduces off-target mouth and hand drift (rejected, F0 kept).",
           "failure_tag": "Native H3 Failure: Weak Shift & Pose/Expression Drift",
           "action_id": "camera.reframe_x(direction=image_left)",
-          "input_img": "assets/media/img/145aea2f5b245cc6fa4f-w760.jpg",
+          "input_img": "assets/media/img/145aea2f5b245cc6fa4f-w760.webp",
           "input_note": "Starting frame F0 for Round 1. Identical prompt and noise schedule are passed to both simulators.",
           "lora_video": "assets/media/vid/df0570554d8f67806d29.mp4",
           "vanilla_video": "assets/media/vid/f94bafd36a9c4b156303.mp4",
@@ -58,7 +58,7 @@ window.SIMSHOOT_GALLERY = {
           "summary": "Our cam_zoom LoRA produces a calibrated optical push-in with clean intermediate framing options, keeping the white shoulder flower and braid intact; pretrained H3 zooms slowly and inconsistently.",
           "failure_tag": "Native H3 Failure: Weak / Sluggish Extent",
           "action_id": "camera.zoom(direction=in)",
-          "input_img": "assets/media/img/18264022d8addf7ee1bb-w760.jpg",
+          "input_img": "assets/media/img/18264022d8addf7ee1bb-w760.webp",
           "input_note": "Starting frame F0 for Round 1. Identical prompt and noise schedule are passed to both simulators.",
           "lora_video": "assets/media/vid/e26ec985548dc61d08a5.mp4",
           "vanilla_video": "assets/media/vid/aab8daf2cb5d4436865f.mp4",
@@ -81,7 +81,7 @@ window.SIMSHOOT_GALLERY = {
           "summary": "Both branches execute camera.aperture(direction=wider) in Round 3. Our cam_dof LoRA smoothly softens the bright woodland foliage and distant trunks while keeping her face, hat, and brooch sharp (accepted at F38); pretrained H3 leaves the background largely unchanged and is rejected twice in a row (rejected in R3 and R4, F0 kept).",
           "failure_tag": "Native H3 Failure: Optical Defocus Ignored",
           "action_id": "camera.aperture(direction=wider)",
-          "input_img": "assets/media/img/3e84466bf9da6882a346-w760.jpg",
+          "input_img": "assets/media/img/3e84466bf9da6882a346-w760.webp",
           "input_note": "Both branches execute the same camera.aperture(direction=wider) primitive at Round 3.",
           "lora_video": "assets/media/vid/712acd9474c249b1ca33.mp4",
           "vanilla_video": "assets/media/vid/1b00eba02aa9525cc8cc.mp4",
@@ -104,7 +104,7 @@ window.SIMSHOOT_GALLERY = {
           "summary": "SimShoot's pose LoRA cleanly moves the right hand into the visible pocket with natural wrist articulation while locking the stance, sunglasses, and wall; pretrained H3 ignores the request and stays static.",
           "failure_tag": "Native H3 Failure: Action Ignored",
           "action_id": "pose.open(\"The person rests their own right hand inside the visible right trouser pocket with the thumb outside, keeping the right elbow close to its current position and the other arm unchanged.\")",
-          "input_img": "assets/media/img/c9a6bc83cc58da72fb23-w760.jpg",
+          "input_img": "assets/media/img/c9a6bc83cc58da72fb23-w760.webp",
           "input_note": "Starting frame F0 for Round 1. Identical prompt and noise schedule are passed to both simulators.",
           "lora_video": "assets/media/vid/f9f3b59000f794bfa7f4.mp4",
           "vanilla_video": "assets/media/vid/75c4cc51205fc71fab8e.mp4",
@@ -127,7 +127,7 @@ window.SIMSHOOT_GALLERY = {
           "summary": "The action explicitly isolates eye gaze while locking head pose. Our expression LoRA redirects both eyes cleanly; pretrained H3 entangles gaze with unwanted head rotation.",
           "failure_tag": "Native H3 Failure: Off-Target Head Turn",
           "action_id": "expression.gaze_target(gaze_target=image_right)",
-          "input_img": "assets/media/img/6fef5249076dbb37a659-w760.jpg",
+          "input_img": "assets/media/img/6fef5249076dbb37a659-w760.webp",
           "input_note": "Starting frame F0 for Round 1. Identical prompt and noise schedule are passed to both simulators.",
           "lora_video": "assets/media/vid/f42257d9d175916535d1.mp4",
           "vanilla_video": "assets/media/vid/42cc68241762506e078b.mp4",
@@ -150,7 +150,7 @@ window.SIMSHOOT_GALLERY = {
           "summary": "In Round 1, both branches run light.color_temperature(direction=warmer). Our lighting LoRA warms both her cool-cast complexion and the ambient bar illumination smoothly and coherently (accepted at F19) while locking pose and cocktail glass; pretrained H3 warms the background slower (leaving the window frame cooler) and introduces slight downward glass and head drift.",
           "failure_tag": "Native H3 Failure: Slower Ambient Warming & Slight Pose Drift",
           "action_id": "light.color_temperature(direction=warmer)",
-          "input_img": "assets/media/img/f09dc6c312ada96f3cbc-w760.jpg",
+          "input_img": "assets/media/img/f09dc6c312ada96f3cbc-w760.webp",
           "input_note": "Starting frame F0 for Round 1. Identical prompt and noise schedule are passed to both simulators.",
           "lora_video": "assets/media/vid/eb1a3a379e179069cc57.mp4",
           "vanilla_video": "assets/media/vid/62f00eb0abf6d94db6ce.mp4",
@@ -174,58 +174,58 @@ window.SIMSHOOT_GALLERY = {
       "action_id": "camera.zoom(direction=out)",
       "selected_label": "F12",
       "refine_bracket": "F10–F19",
-      "input_img": "assets/media/img/59d3a357f27cc75e844e-w880.jpg",
-      "f38_img": "assets/media/img/d8fdc4ec0dc6ec1770ee-w880.jpg",
-      "selected_img": "assets/media/img/bc3be79313626a13f3a2-w880.jpg",
+      "input_img": "assets/media/img/59d3a357f27cc75e844e-w880.webp",
+      "f38_img": "assets/media/img/d8fdc4ec0dc6ec1770ee-w880.webp",
+      "selected_img": "assets/media/img/bc3be79313626a13f3a2-w880.webp",
       "f38_note": "Raw terminal F38 (without Selector) zooms out much further than needed, shrinking the subject's face and altering visual balance. (In the benchmark's {F0, F38} binary Selector replay, this overshoot causes the Selector to reject F38 and revert to F0.)",
       "ours_note": "Refining F10–F19 pinpoints F12: clean breathing room around the shoulder and left eaves while preserving facial sharpness and natural hands.",
       "coarse_frames": [
         {
           "label": "F0",
-          "src": "assets/media/img/59d3a357f27cc75e844e-w460.jpg",
+          "src": "assets/media/img/59d3a357f27cc75e844e-w460.webp",
           "in_bracket": false
         },
         {
           "label": "F10",
-          "src": "assets/media/img/fed1373207b57c6569ac-w460.jpg",
+          "src": "assets/media/img/fed1373207b57c6569ac-w460.webp",
           "in_bracket": true
         },
         {
           "label": "F19",
-          "src": "assets/media/img/d5a3086982bb8ebf284a-w460.jpg",
+          "src": "assets/media/img/d5a3086982bb8ebf284a-w460.webp",
           "in_bracket": true
         },
         {
           "label": "F29",
-          "src": "assets/media/img/5b23c0e4819f56a2bf75-w460.jpg",
+          "src": "assets/media/img/5b23c0e4819f56a2bf75-w460.webp",
           "in_bracket": false
         },
         {
           "label": "F38",
-          "src": "assets/media/img/d8fdc4ec0dc6ec1770ee-w460.jpg",
+          "src": "assets/media/img/d8fdc4ec0dc6ec1770ee-w460.webp",
           "in_bracket": false
         }
       ],
       "refine_frames": [
         {
           "label": "F10",
-          "src": "assets/media/img/fed1373207b57c6569ac-w460.jpg"
+          "src": "assets/media/img/fed1373207b57c6569ac-w460.webp"
         },
         {
           "label": "F12",
-          "src": "assets/media/img/bc3be79313626a13f3a2-w460.jpg"
+          "src": "assets/media/img/bc3be79313626a13f3a2-w460.webp"
         },
         {
           "label": "F15",
-          "src": "assets/media/img/3b2dedf3fa584df9e2f8-w460.jpg"
+          "src": "assets/media/img/3b2dedf3fa584df9e2f8-w460.webp"
         },
         {
           "label": "F17",
-          "src": "assets/media/img/0beb2190cccae61622ad-w460.jpg"
+          "src": "assets/media/img/0beb2190cccae61622ad-w460.webp"
         },
         {
           "label": "F19",
-          "src": "assets/media/img/d5a3086982bb8ebf284a-w460.jpg"
+          "src": "assets/media/img/d5a3086982bb8ebf284a-w460.webp"
         }
       ]
     },
@@ -240,58 +240,58 @@ window.SIMSHOOT_GALLERY = {
       "action_id": "light.key_flatten()",
       "selected_label": "F29",
       "refine_bracket": "F10–F19",
-      "input_img": "assets/media/img/34ac6d7eda5be6ef8a9e-w880.jpg",
-      "f38_img": "assets/media/img/e3142d6584ae85177836-w880.jpg",
-      "selected_img": "assets/media/img/be2246d1558b558a621e-w880.jpg",
+      "input_img": "assets/media/img/34ac6d7eda5be6ef8a9e-w880.webp",
+      "f38_img": "assets/media/img/e3142d6584ae85177836-w880.webp",
+      "selected_img": "assets/media/img/be2246d1558b558a621e-w880.webp",
       "f38_note": "Raw terminal F38 (without Selector) over-brightens the face into a paler, flattened tone that breaks the natural evening contrast.",
       "ours_note": "SimShoot selects F29: both eyes and smile read clearly with intrusive cheek shadow lifted, while retaining natural evening modeling.",
       "coarse_frames": [
         {
           "label": "F0",
-          "src": "assets/media/img/34ac6d7eda5be6ef8a9e-w460.jpg",
+          "src": "assets/media/img/34ac6d7eda5be6ef8a9e-w460.webp",
           "in_bracket": false
         },
         {
           "label": "F10",
-          "src": "assets/media/img/3e33baf063f6ccb46b43-w460.jpg",
+          "src": "assets/media/img/3e33baf063f6ccb46b43-w460.webp",
           "in_bracket": true
         },
         {
           "label": "F19",
-          "src": "assets/media/img/d018a04906ac61b13fba-w460.jpg",
+          "src": "assets/media/img/d018a04906ac61b13fba-w460.webp",
           "in_bracket": true
         },
         {
           "label": "F29",
-          "src": "assets/media/img/be2246d1558b558a621e-w460.jpg",
+          "src": "assets/media/img/be2246d1558b558a621e-w460.webp",
           "in_bracket": false
         },
         {
           "label": "F38",
-          "src": "assets/media/img/e3142d6584ae85177836-w460.jpg",
+          "src": "assets/media/img/e3142d6584ae85177836-w460.webp",
           "in_bracket": false
         }
       ],
       "refine_frames": [
         {
           "label": "F10",
-          "src": "assets/media/img/3e33baf063f6ccb46b43-w460.jpg"
+          "src": "assets/media/img/3e33baf063f6ccb46b43-w460.webp"
         },
         {
           "label": "F12",
-          "src": "assets/media/img/d44e9b6289805310d871-w460.jpg"
+          "src": "assets/media/img/d44e9b6289805310d871-w460.webp"
         },
         {
           "label": "F15",
-          "src": "assets/media/img/d84c9e6bae81f39755e3-w460.jpg"
+          "src": "assets/media/img/d84c9e6bae81f39755e3-w460.webp"
         },
         {
           "label": "F17",
-          "src": "assets/media/img/757cde8a7ffb2ffe9bd3-w460.jpg"
+          "src": "assets/media/img/757cde8a7ffb2ffe9bd3-w460.webp"
         },
         {
           "label": "F19",
-          "src": "assets/media/img/d018a04906ac61b13fba-w460.jpg"
+          "src": "assets/media/img/d018a04906ac61b13fba-w460.webp"
         }
       ]
     },
@@ -306,58 +306,58 @@ window.SIMSHOOT_GALLERY = {
       "action_id": "camera.orbit_azimuth(direction=clockwise_from_above)",
       "selected_label": "F17",
       "refine_bracket": "F10–F19",
-      "input_img": "assets/media/img/89fe09a7e2def7e3845a-w880.jpg",
-      "f38_img": "assets/media/img/517a7a818a5c2beb7cd1-w880.jpg",
-      "selected_img": "assets/media/img/1a93ab48be1f6852e971-w880.jpg",
+      "input_img": "assets/media/img/89fe09a7e2def7e3845a-w880.webp",
+      "f38_img": "assets/media/img/517a7a818a5c2beb7cd1-w880.webp",
+      "selected_img": "assets/media/img/1a93ab48be1f6852e971-w880.webp",
       "f38_note": "Raw terminal F38 (without Selector) over-orbits the scene, introducing an excessive viewpoint swing well beyond what is needed to clear the fixture.",
       "ours_note": "Opening F10–F19 pinpoints F17: the wall-mounted camera moves cleanly left of the head while keeping gaze, hand-to-cheek contact, and subject scale intact.",
       "coarse_frames": [
         {
           "label": "F0",
-          "src": "assets/media/img/89fe09a7e2def7e3845a-w460.jpg",
+          "src": "assets/media/img/89fe09a7e2def7e3845a-w460.webp",
           "in_bracket": false
         },
         {
           "label": "F10",
-          "src": "assets/media/img/8df8ec57100b5251cf9f-w460.jpg",
+          "src": "assets/media/img/8df8ec57100b5251cf9f-w460.webp",
           "in_bracket": true
         },
         {
           "label": "F19",
-          "src": "assets/media/img/4495222cccca71bee30b-w460.jpg",
+          "src": "assets/media/img/4495222cccca71bee30b-w460.webp",
           "in_bracket": true
         },
         {
           "label": "F29",
-          "src": "assets/media/img/4bfdfe594906a0d4e819-w460.jpg",
+          "src": "assets/media/img/4bfdfe594906a0d4e819-w460.webp",
           "in_bracket": false
         },
         {
           "label": "F38",
-          "src": "assets/media/img/517a7a818a5c2beb7cd1-w460.jpg",
+          "src": "assets/media/img/517a7a818a5c2beb7cd1-w460.webp",
           "in_bracket": false
         }
       ],
       "refine_frames": [
         {
           "label": "F10",
-          "src": "assets/media/img/8df8ec57100b5251cf9f-w460.jpg"
+          "src": "assets/media/img/8df8ec57100b5251cf9f-w460.webp"
         },
         {
           "label": "F12",
-          "src": "assets/media/img/fbe2c381f2d35c1a2120-w460.jpg"
+          "src": "assets/media/img/fbe2c381f2d35c1a2120-w460.webp"
         },
         {
           "label": "F15",
-          "src": "assets/media/img/416bc595d27db805b35f-w460.jpg"
+          "src": "assets/media/img/416bc595d27db805b35f-w460.webp"
         },
         {
           "label": "F17",
-          "src": "assets/media/img/1a93ab48be1f6852e971-w460.jpg"
+          "src": "assets/media/img/1a93ab48be1f6852e971-w460.webp"
         },
         {
           "label": "F19",
-          "src": "assets/media/img/4495222cccca71bee30b-w460.jpg"
+          "src": "assets/media/img/4495222cccca71bee30b-w460.webp"
         }
       ]
     },
@@ -372,58 +372,58 @@ window.SIMSHOOT_GALLERY = {
       "action_id": "expression.open(\"The person parts the lips slightly into a narrow natural opening, keeping the mouth corners, jaw position, cheeks, eyes, and gaze unchanged.\")",
       "selected_label": "F17",
       "refine_bracket": "F10–F19",
-      "input_img": "assets/media/img/9372243573b76f08ac0c-w880.jpg",
-      "f38_img": "assets/media/img/5a37c6df71c08d87fb6c-w880.jpg",
-      "selected_img": "assets/media/img/5e834011908388453bf1-w880.jpg",
+      "input_img": "assets/media/img/9372243573b76f08ac0c-w880.webp",
+      "f38_img": "assets/media/img/5a37c6df71c08d87fb6c-w880.webp",
+      "selected_img": "assets/media/img/5e834011908388453bf1-w880.webp",
       "f38_note": "Raw terminal F38 (without Selector) overshoots into a noticeably wider mouth opening, breaking the subtle, quiet expression requested by the prompt.",
       "ours_note": "Refining F10–F19 pinpoints F17: a restrained, natural narrow lip parting with zero jaw shift, exposed teeth, or gaze drift.",
       "coarse_frames": [
         {
           "label": "F0",
-          "src": "assets/media/img/9372243573b76f08ac0c-w460.jpg",
+          "src": "assets/media/img/9372243573b76f08ac0c-w460.webp",
           "in_bracket": false
         },
         {
           "label": "F10",
-          "src": "assets/media/img/7bf053a3b80d479d4429-w460.jpg",
+          "src": "assets/media/img/7bf053a3b80d479d4429-w460.webp",
           "in_bracket": true
         },
         {
           "label": "F19",
-          "src": "assets/media/img/e1386d9bbb296b865455-w460.jpg",
+          "src": "assets/media/img/e1386d9bbb296b865455-w460.webp",
           "in_bracket": true
         },
         {
           "label": "F29",
-          "src": "assets/media/img/fbdcf1d5b2d356c2fa24-w460.jpg",
+          "src": "assets/media/img/fbdcf1d5b2d356c2fa24-w460.webp",
           "in_bracket": false
         },
         {
           "label": "F38",
-          "src": "assets/media/img/5a37c6df71c08d87fb6c-w460.jpg",
+          "src": "assets/media/img/5a37c6df71c08d87fb6c-w460.webp",
           "in_bracket": false
         }
       ],
       "refine_frames": [
         {
           "label": "F10",
-          "src": "assets/media/img/7bf053a3b80d479d4429-w460.jpg"
+          "src": "assets/media/img/7bf053a3b80d479d4429-w460.webp"
         },
         {
           "label": "F12",
-          "src": "assets/media/img/3d84ee30be1c54ddd871-w460.jpg"
+          "src": "assets/media/img/3d84ee30be1c54ddd871-w460.webp"
         },
         {
           "label": "F15",
-          "src": "assets/media/img/b17c0157cf78577f5fcb-w460.jpg"
+          "src": "assets/media/img/b17c0157cf78577f5fcb-w460.webp"
         },
         {
           "label": "F17",
-          "src": "assets/media/img/5e834011908388453bf1-w460.jpg"
+          "src": "assets/media/img/5e834011908388453bf1-w460.webp"
         },
         {
           "label": "F19",
-          "src": "assets/media/img/e1386d9bbb296b865455-w460.jpg"
+          "src": "assets/media/img/e1386d9bbb296b865455-w460.webp"
         }
       ]
     }
@@ -448,9 +448,9 @@ window.SIMSHOOT_GALLERY = {
       ],
       "fixed_tag": "Static 1-step queue · stops after zoom",
       "ours_tag": "Appends emergent aperture step after inspecting S1",
-      "input_img": "assets/media/img/eeae99c81ae689649f52-w760.jpg",
-      "feedback_final": "assets/media/img/01bcae9637d883c505c9-w760.jpg",
-      "fixed_final": "assets/media/img/e8f4ace42909e32dcf43-w760.jpg",
+      "input_img": "assets/media/img/eeae99c81ae689649f52-w760.webp",
+      "feedback_final": "assets/media/img/01bcae9637d883c505c9-w760.webp",
+      "fixed_final": "assets/media/img/e8f4ace42909e32dcf43-w760.webp",
       "feedback_summary": "2 accepted edits (zoom → emergent aperture)",
       "fixed_summary": "1 accepted edit (stopped after zoom)",
       "feedback_stats": "2/2 accepted",
@@ -463,7 +463,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Accepted · F5",
           "action_short": "camera.zoom(direction=in)",
           "note": "F5 provides a small but visible improvement in facial presence while keeping the leaf-holding story readable. Its face close-up retains sharp …",
-          "img": "assets/media/img/e8f4ace42909e32dcf43-w540.jpg",
+          "img": "assets/media/img/e8f4ace42909e32dcf43-w540.webp",
           "video": "assets/media/vid/32dd9432ffb56d5fbda2.mp4",
           "planner_reason": "A tighter crop directly addresses the excess space above her and should make her face more prominent. The selector can keep a frame that strengthens the portrait while preserving the hands and leaves.",
           "action_full": "camera.zoom(direction=in)",
@@ -484,7 +484,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Accepted · F29",
           "action_short": "camera.aperture(direction=wider)",
           "note": "F29 gives the face and cupped leaves clear visual priority without sacrificing the setting's texture. The face close-up preserves her identity…",
-          "img": "assets/media/img/01bcae9637d883c505c9-w540.jpg",
+          "img": "assets/media/img/01bcae9637d883c505c9-w540.webp",
           "video": "assets/media/vid/6f62b68d184159e73c87.mp4",
           "planner_reason": "The framing correction is complete, and the pose, expression, viewpoint, and lighting already serve the portrait. Background detail is the remaining concrete distraction, so a moderate aperture adjustment is the appropriate final edit.",
           "action_full": "camera.aperture(direction=wider)",
@@ -511,7 +511,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Accepted · F5",
           "action_short": "camera.zoom(direction=in)",
           "note": "F5 provides a small but visible improvement in facial presence while keeping the leaf-holding story readable. Its face close-up retains sharp …",
-          "img": "assets/media/img/e8f4ace42909e32dcf43-w540.jpg",
+          "img": "assets/media/img/e8f4ace42909e32dcf43-w540.webp",
           "video": "assets/media/vid/32dd9432ffb56d5fbda2.mp4",
           "planner_reason": "A tighter crop directly addresses the excess space above her and should make her face more prominent. The selector can keep a frame that strengthens the portrait while preserving the hands and leaves.",
           "action_full": "camera.zoom(direction=in)",
@@ -573,9 +573,9 @@ window.SIMSHOOT_GALLERY = {
       ],
       "fixed_tag": "Static 2-step queue · smile → fill light",
       "ours_tag": "Inserts zoom after S1; drops stalled light & pivots to aperture",
-      "input_img": "assets/media/img/161f020ab17edd7e5802-w760.jpg",
-      "feedback_final": "assets/media/img/4d0871e5d742df1c0797-w760.jpg",
-      "fixed_final": "assets/media/img/b477dae997b3fef7593e-w760.jpg",
+      "input_img": "assets/media/img/161f020ab17edd7e5802-w760.webp",
+      "feedback_final": "assets/media/img/4d0871e5d742df1c0797-w760.webp",
+      "fixed_final": "assets/media/img/b477dae997b3fef7593e-w760.webp",
       "feedback_summary": "3 accepted edits (smile → zoom → aperture)",
       "fixed_summary": "2 accepted edits (smile → fill light)",
       "feedback_stats": "3/5 accepted",
@@ -588,7 +588,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Accepted · F19",
           "action_short": "expression.closed_lip_smile()",
           "note": "F19 provides the best balance of warmth and restraint: the smile is clearly visible without looking forced or overly broad, and her reserved n…",
-          "img": "assets/media/img/f8cefd23336274c7218e-w540.jpg",
+          "img": "assets/media/img/f8cefd23336274c7218e-w540.webp",
           "video": "assets/media/vid/05ade948437b981e0a7f.mp4",
           "planner_reason": "The reserved expression is the clearest opportunity to make this already well-framed portrait feel more welcoming, and a closed-lip smile is a reliable, restrained adjustment.",
           "action_full": "expression.closed_lip_smile()",
@@ -613,7 +613,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Accepted · F19",
           "action_short": "camera.zoom(direction=in)",
           "note": "F19 provides the strongest visible composition improvement in the available sheet: the face is more prominent and the overhead space is reduce…",
-          "img": "assets/media/img/7eb54fc6464ae4f31fc6-w540.jpg",
+          "img": "assets/media/img/7eb54fc6464ae4f31fc6-w540.webp",
           "video": "assets/media/vid/387c5c699081141ee1ed.mp4",
           "planner_reason": "The smile is resolved, and a tighter composition offers a clear improvement without changing her natural pose. Making the face larger before the lighting edit also gives the following round more facial detail to preserve.",
           "action_full": "camera.zoom(direction=in)",
@@ -642,7 +642,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Rejected (insufficient change) → F0",
           "action_short": "light.fill(direction=stronger)",
           "note": "None of the generated frames provides a clear photographic improvement over CURRENT or visibly achieves the requested modest shadow lift. The …",
-          "img": "assets/media/img/7eb54fc6464ae4f31fc6-w540.jpg",
+          "img": "assets/media/img/7eb54fc6464ae4f31fc6-w540.webp",
           "video": "assets/media/vid/ecd6c138580b19de8fa4.mp4",
           "planner_reason": "The expression and composition are now successful. Moderate fill directly addresses the remaining imbalance between the two sides of her face and offers a useful final improvement while preserving the photograph's natural daylight character.",
           "action_full": "light.fill(direction=stronger)",
@@ -671,7 +671,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Rejected (insufficient change) → F0",
           "action_short": "light.fill(direction=stronger) (refined retry)",
           "note": "Keep CURRENT because none of the generated frames visibly improves the balance between the two eyes or reveals additional shadow detail. The c…",
-          "img": "assets/media/img/7eb54fc6464ae4f31fc6-w540.jpg",
+          "img": "assets/media/img/7eb54fc6464ae4f31fc6-w540.webp",
           "video": "assets/media/vid/254331c8f0aced1d92ea.mp4",
           "planner_reason": "The prior video held the existing lighting with only minor tonal fluctuation, leaving the face's shadow imbalance unresolved. Retry the fill adjustment because a modest lift would improve facial readability without changing the portrait's mood.",
           "action_full": "light.fill(direction=stronger) (refined retry)",
@@ -700,7 +700,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Accepted · F38",
           "action_short": "camera.aperture(direction=wider)",
           "note": "F38 offers the strongest visible improvement in background separation without taking the blur too far. Rechecking its face close-up against CU…",
-          "img": "assets/media/img/4d0871e5d742df1c0797-w540.jpg",
+          "img": "assets/media/img/4d0871e5d742df1c0797-w540.webp",
           "video": "assets/media/vid/4d23b2d35ac95b2d8429.mp4",
           "planner_reason": "The accepted expression and framing already work, and the lighting step has exhausted its two attempts. Background detail remains a concrete distraction that an available action can address. Aperture is the appropriate final edit because it can strengthen attention on her face without changing her pose or the scene.",
           "action_full": "camera.aperture(direction=wider)",
@@ -735,7 +735,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Accepted · F19",
           "action_short": "expression.closed_lip_smile()",
           "note": "F19 provides the best balance of warmth and restraint: the smile is clearly visible without looking forced or overly broad, and her reserved n…",
-          "img": "assets/media/img/f8cefd23336274c7218e-w540.jpg",
+          "img": "assets/media/img/f8cefd23336274c7218e-w540.webp",
           "video": "assets/media/vid/05ade948437b981e0a7f.mp4",
           "planner_reason": "The reserved expression is the clearest opportunity to make this already well-framed portrait feel more welcoming, and a closed-lip smile is a reliable, restrained adjustment.",
           "action_full": "expression.closed_lip_smile()",
@@ -760,7 +760,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Rejected (insufficient change) → F0",
           "action_short": "light.fill(direction=stronger)",
           "note": "Keep CURRENT because none of the generated frames offers a visible improvement in facial light balance. They preserve the previous round's wel…",
-          "img": "assets/media/img/f8cefd23336274c7218e-w540.jpg",
+          "img": "assets/media/img/f8cefd23336274c7218e-w540.webp",
           "video": "assets/media/vid/5036440b633c708bd203.mp4",
           "planner_reason": "Execute precommitted step 2, attempt 1.",
           "action_full": "light.fill(direction=stronger)",
@@ -785,7 +785,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Accepted · F29",
           "action_short": "light.fill(direction=stronger)",
           "note": "F29 provides the best moderate fill: the shadow side has useful detail and the facial contrast is softened, yet the image-right highlight, fac…",
-          "img": "assets/media/img/b477dae997b3fef7593e-w540.jpg",
+          "img": "assets/media/img/b477dae997b3fef7593e-w540.webp",
           "video": "assets/media/vid/982feca60a91f4cc8da7.mp4",
           "planner_reason": "Execute precommitted step 2, attempt 2.",
           "action_full": "light.fill(direction=stronger)",
@@ -861,9 +861,9 @@ window.SIMSHOOT_GALLERY = {
       ],
       "fixed_tag": "Repeats failed pose 2× → drops pose, arm stays raised",
       "ours_tag": "Diagnoses mouth drift & rewrites pose; pivots to aperture",
-      "input_img": "assets/media/img/5577b8287eb8c33b58a9-w760.jpg",
-      "feedback_final": "assets/media/img/4321267bce8ca941f40f-w760.jpg",
-      "fixed_final": "assets/media/img/67d245bef9474a73d504-w760.jpg",
+      "input_img": "assets/media/img/5577b8287eb8c33b58a9-w760.webp",
+      "feedback_final": "assets/media/img/4321267bce8ca941f40f-w760.webp",
+      "fixed_final": "assets/media/img/67d245bef9474a73d504-w760.webp",
       "feedback_summary": "3 accepted edits (rewrote failed pose → smile → aperture)",
       "fixed_summary": "Arm pose failed 2×; skipped to smile & fill light",
       "feedback_stats": "3/7 accepted",
@@ -876,7 +876,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Rejected (worse) → F0",
           "action_short": "pose.arm_rest_side(side=right)",
           "note": "F38 offers the strongest composition and completes the arm adjustment, but its expression change is facial drift and therefore fails the accep…",
-          "img": "assets/media/img/5577b8287eb8c33b58a9-w540.jpg",
+          "img": "assets/media/img/5577b8287eb8c33b58a9-w540.webp",
           "video": "assets/media/vid/4d20fdb1d96c2c47ad2f.mp4",
           "planner_reason": "The raised arm is the strongest visible source of postural tension, and a simple arm adjustment is likely to work reliably. Establishing the body pose first also allows the next round to judge the expression in its final context.",
           "action_full": "pose.arm_rest_side(side=right)",
@@ -905,7 +905,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Accepted · F38",
           "action_short": "pose.open(\"The person brings their own right arm into a relaxed position beside t…",
           "note": "F38 gives the most settled version of the requested pose: the raised sleeve no longer competes with the face, and the shoulder looks comfortab…",
-          "img": "assets/media/img/4c8ac397f88192046e0c-w540.jpg",
+          "img": "assets/media/img/4c8ac397f88192046e0c-w540.webp",
           "video": "assets/media/vid/79f5089992284f43ae25.mp4",
           "planner_reason": "The first video demonstrated that lowering the arm can improve the composition, but an unrelated mouth change prevented acceptance. This retry targets that specific failure while completing the pose adjustment before the planned expression and lighting edits.",
           "action_full": "pose.open(\"The person brings their own right arm into a relaxed position beside the torso with the hand below the waist, keeping the lips pushed forward in the original pout, the gaze at the camera, and the head and other arm unchanged.\")",
@@ -934,7 +934,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Accepted · F29",
           "action_short": "expression.closed_lip_smile()",
           "note": "F29 offers the most natural, welcoming expression while retaining the subject's playful character. Its smile visibly improves on CURRENT and c…",
-          "img": "assets/media/img/4573bcb1cc673577129c-w540.jpg",
+          "img": "assets/media/img/4573bcb1cc673577129c-w540.webp",
           "video": "assets/media/vid/5b00d963fda0b8bd22a5.mp4",
           "planner_reason": "The successful pose adjustment makes the held pout the clearest remaining source of stiffness. A restrained closed-lip smile is a reliable expression change and should be established before refining the facial lighting.",
           "action_full": "expression.closed_lip_smile()",
@@ -963,7 +963,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Rejected (off-target motion) → F0",
           "action_short": "light.fill(direction=stronger)",
           "note": "Keep CURRENT: none of the generated frames provides a clear photographic improvement through the requested shadow fill. The early change is of…",
-          "img": "assets/media/img/4573bcb1cc673577129c-w540.jpg",
+          "img": "assets/media/img/4573bcb1cc673577129c-w540.webp",
           "video": "assets/media/vid/142929f6ce69999e0095.mp4",
           "planner_reason": "The pose and expression are now successful, but facial shadows still reduce the person's visual prominence. A restrained fill adjustment directly addresses that remaining weakness while preserving the composition and festive atmosphere.",
           "action_full": "light.fill(direction=stronger)",
@@ -992,7 +992,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Rejected (off-target motion) → F0",
           "action_short": "light.fill(direction=stronger) (refined retry)",
           "note": "Keep CURRENT. F10 offers no clear photographic improvement, and subsequent frames strengthen highlights more than shadow detail, missing the r…",
-          "img": "assets/media/img/4573bcb1cc673577129c-w540.jpg",
+          "img": "assets/media/img/4573bcb1cc673577129c-w540.webp",
           "video": "assets/media/vid/47e84ad1e0a3f1fffcbb.mp4",
           "planner_reason": "The accepted pose and expression already work. Facial shadow visibility is the remaining actionable weakness, and the required retry directly addresses the previous video's incorrect increase in warm directional highlights.",
           "action_full": "light.fill(direction=stronger) (refined retry)",
@@ -1021,7 +1021,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Rejected (insufficient change) → F0",
           "action_short": "camera.aperture(direction=wider)",
           "note": "No generated frame provides a visible photographic improvement over CURRENT. The distracting background details remain similarly defined throu…",
-          "img": "assets/media/img/4573bcb1cc673577129c-w540.jpg",
+          "img": "assets/media/img/4573bcb1cc673577129c-w540.webp",
           "video": "assets/media/vid/56dcc08df49deeeda62d.mp4",
           "planner_reason": "The pose and expression are resolved, and the unsuccessful fill step is exhausted. Moderate optical background softening addresses a separate visible distraction without requiring a new viewpoint or invented surroundings, and it belongs last in the session.",
           "action_full": "camera.aperture(direction=wider)",
@@ -1054,7 +1054,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Accepted · F38",
           "action_short": "camera.aperture(direction=wider) (refined retry)",
           "note": "F38 provides the clearest subject separation without obscuring the environmental context. The face close-up retains sharp eyes and mouth, reco…",
-          "img": "assets/media/img/4321267bce8ca941f40f-w540.jpg",
+          "img": "assets/media/img/4321267bce8ca941f40f-w540.webp",
           "video": "assets/media/vid/652b2995dc8d46d11d3b.mp4",
           "planner_reason": "Background competition remains a concrete weakness after the successful pose and expression edits. The first aperture attempt held everything stable but did not deliver visible separation, so one explicit retry is warranted as the final planned adjustment.",
           "action_full": "camera.aperture(direction=wider) (refined retry)",
@@ -1089,7 +1089,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Rejected (worse) → F0",
           "action_short": "pose.arm_rest_side(side=right)",
           "note": "F38 offers the strongest composition and completes the arm adjustment, but its expression change is facial drift and therefore fails the accep…",
-          "img": "assets/media/img/5577b8287eb8c33b58a9-w540.jpg",
+          "img": "assets/media/img/5577b8287eb8c33b58a9-w540.webp",
           "video": "assets/media/vid/4d20fdb1d96c2c47ad2f.mp4",
           "planner_reason": "The raised arm is the strongest visible source of postural tension, and a simple arm adjustment is likely to work reliably. Establishing the body pose first also allows the next round to judge the expression in its final context.",
           "action_full": "pose.arm_rest_side(side=right)",
@@ -1118,7 +1118,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Rejected (worse) → F0",
           "action_short": "pose.arm_rest_side(side=right)",
           "note": "The later frames offer a more comfortable shoulder line, but their preservation drift touches the face: they change the expression that this s…",
-          "img": "assets/media/img/5577b8287eb8c33b58a9-w540.jpg",
+          "img": "assets/media/img/5577b8287eb8c33b58a9-w540.webp",
           "video": "assets/media/vid/368ab5c80108de2aa3a7.mp4",
           "planner_reason": "Execute precommitted step 1, attempt 2.",
           "action_full": "pose.arm_rest_side(side=right)",
@@ -1147,7 +1147,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Accepted · F29",
           "action_short": "expression.open(\"The person forms a small closed-lip smile with gently meeting li…",
           "note": "F29 gives the portrait a warmer, more relaxed expression while retaining the person's playful character and recognizable facial features. The …",
-          "img": "assets/media/img/96ecb03ab426ce274bab-w540.jpg",
+          "img": "assets/media/img/96ecb03ab426ce274bab-w540.webp",
           "video": "assets/media/vid/addc4a8cf84b515f4f15.mp4",
           "planner_reason": "Execute precommitted step 2, attempt 1.",
           "action_full": "expression.open(\"The person forms a small closed-lip smile with gently meeting lips while keeping both eyes directed at the camera.\")",
@@ -1176,7 +1176,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Accepted · F19",
           "action_short": "light.fill(direction=stronger)",
           "note": "F19 gives the face a visible but restrained lift, making the eyes and cheeks easier to read while preserving sharp facial features, natural mo…",
-          "img": "assets/media/img/67d245bef9474a73d504-w540.jpg",
+          "img": "assets/media/img/67d245bef9474a73d504-w540.webp",
           "video": "assets/media/vid/8b48d98f2d4dadb60328.mp4",
           "planner_reason": "Execute precommitted step 3, attempt 1.",
           "action_full": "light.fill(direction=stronger)",
@@ -1260,9 +1260,9 @@ window.SIMSHOOT_GALLERY = {
       ],
       "fixed_tag": "Blindly executes all 3 steps → redundant extra smile",
       "ours_tag": "Detects smile already met in S1 → rewrites R2 & stops early",
-      "input_img": "assets/media/img/dd7e3a1ed07a1ed27693-w760.jpg",
-      "feedback_final": "assets/media/img/69494896d95940bb6643-w760.jpg",
-      "fixed_final": "assets/media/img/974ca32e4a95e63f532b-w760.jpg",
+      "input_img": "assets/media/img/dd7e3a1ed07a1ed27693-w760.webp",
+      "feedback_final": "assets/media/img/69494896d95940bb6643-w760.webp",
+      "fixed_final": "assets/media/img/974ca32e4a95e63f532b-w760.webp",
       "feedback_summary": "2 edits → voluntary early stop (natural smile preserved)",
       "fixed_summary": "3 edits (redundant extra smile round → stiffer mouth)",
       "feedback_stats": "2/2 accepted",
@@ -1275,7 +1275,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Accepted · F19",
           "action_short": "pose.open(\"The person lowers their own right forearm until the cup rim is at mid-…",
           "note": "F19 reaches the requested cup height with a natural upright hold and grip. It is a visible photographic improvement, and the subtle face and e…",
-          "img": "assets/media/img/6d8255cdff3bbc5eee13-w540.jpg",
+          "img": "assets/media/img/6d8255cdff3bbc5eee13-w540.webp",
           "video": "assets/media/vid/0727583e8c587981c707.mp4",
           "planner_reason": "Establishing the requested cup height first lets the subsequent head turn preserve a settled hand position, with only a small localized pose change and no changes to the camera or scene.",
           "action_full": "pose.open(\"The person lowers their own right forearm until the cup rim is at mid-chest height, keeping the cup upright in the same grip and the head, torso, and left arm unchanged.\")",
@@ -1304,7 +1304,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Accepted · F29",
           "action_short": "pose.open(\"The person brings the head upright to face the camera directly, keepin…",
           "note": "F29 completes the requested turn with an engaged, natural expression and sharp eyes and mouth. Its close-up preserves recognizable facial stru…",
-          "img": "assets/media/img/69494896d95940bb6643-w540.jpg",
+          "img": "assets/media/img/69494896d95940bb6643-w540.webp",
           "video": "assets/media/vid/d6e9d6c7cbf7c50cb432.mp4",
           "planner_reason": "The head orientation is the only requested adjustment still incomplete. A focused head turn offers a clear improvement while preserving the cup height and slight smile already achieved.",
           "action_full": "pose.open(\"The person brings the head upright to face the camera directly, keeping the torso still, the cup upright at chest height in their own right hand, and the slight closed-lip smile unchanged.\")",
@@ -1364,7 +1364,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Accepted · F19",
           "action_short": "pose.open(\"The person lowers their own right forearm until the cup rim is at mid-…",
           "note": "F19 reaches the requested cup height with a natural upright hold and grip. It is a visible photographic improvement, and the subtle face and e…",
-          "img": "assets/media/img/6d8255cdff3bbc5eee13-w540.jpg",
+          "img": "assets/media/img/6d8255cdff3bbc5eee13-w540.webp",
           "video": "assets/media/vid/0727583e8c587981c707.mp4",
           "planner_reason": "Establishing the requested cup height first lets the subsequent head turn preserve a settled hand position, with only a small localized pose change and no changes to the camera or scene.",
           "action_full": "pose.open(\"The person lowers their own right forearm until the cup rim is at mid-chest height, keeping the cup upright in the same grip and the head, torso, and left arm unchanged.\")",
@@ -1393,7 +1393,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Accepted · F19",
           "action_short": "pose.open(\"The person turns their head to face the camera, keeping the existing c…",
           "note": "F19 delivers the requested camera-facing portrait with a natural expression and clear facial detail while most closely preserving the existing…",
-          "img": "assets/media/img/3561c3bfbfbb89957abc-w540.jpg",
+          "img": "assets/media/img/3561c3bfbfbb89957abc-w540.webp",
           "video": "assets/media/vid/42f770cd119e21c326bd.mp4",
           "planner_reason": "Execute precommitted step 2, attempt 1.",
           "action_full": "pose.open(\"The person turns their head to face the camera, keeping the existing chin height, head tilt, parted lips, torso position, and both arms unchanged, with the upright cup in their own right hand at mid-chest height.\")",
@@ -1422,7 +1422,7 @@ window.SIMSHOOT_GALLERY = {
           "badge": "Accepted · F19",
           "action_short": "expression.open(\"The person brings their lips gently together with both mouth cor…",
           "note": "F19 provides the best balance: the lips are clearly closed and the mouth corners are gently raised, while the expression remains natural and s…",
-          "img": "assets/media/img/974ca32e4a95e63f532b-w540.jpg",
+          "img": "assets/media/img/974ca32e4a95e63f532b-w540.webp",
           "video": "assets/media/vid/2dd9e59893a22b60d82e.mp4",
           "planner_reason": "Execute precommitted step 3, attempt 1.",
           "action_full": "expression.open(\"The person brings their lips gently together with both mouth corners slightly raised in a subtle, natural closed-lip smile, keeping the eyes, gaze, brows, and head position unchanged.\")",
@@ -1495,23 +1495,23 @@ window.SIMSHOOT_GALLERY = {
           "frames": [
             {
               "label": "F0",
-              "src": "assets/media/img/eb163ce110a3d0fa6b83-w760.jpg"
+              "src": "assets/media/img/eb163ce110a3d0fa6b83-w760.webp"
             },
             {
               "label": "F10",
-              "src": "assets/media/img/53d3a6553a56edfc0766-w760.jpg"
+              "src": "assets/media/img/53d3a6553a56edfc0766-w760.webp"
             },
             {
               "label": "F19",
-              "src": "assets/media/img/29a26c2710cc11c62a08-w760.jpg"
+              "src": "assets/media/img/29a26c2710cc11c62a08-w760.webp"
             },
             {
               "label": "F29",
-              "src": "assets/media/img/774739b9b30e458e11a9-w760.jpg"
+              "src": "assets/media/img/774739b9b30e458e11a9-w760.webp"
             },
             {
               "label": "F38",
-              "src": "assets/media/img/86674275cf2508f953da-w760.jpg"
+              "src": "assets/media/img/86674275cf2508f953da-w760.webp"
             }
           ],
           "note": "Continuous 3D camera perspective shift across F0→F38 (refined and accepted at F24)."
@@ -1523,23 +1523,23 @@ window.SIMSHOOT_GALLERY = {
           "frames": [
             {
               "label": "F0",
-              "src": "assets/media/img/eb163ce110a3d0fa6b83-w760.jpg"
+              "src": "assets/media/img/eb163ce110a3d0fa6b83-w760.webp"
             },
             {
               "label": "F10",
-              "src": "assets/media/img/38dbf52edeed8a6c07c0-w760.jpg"
+              "src": "assets/media/img/38dbf52edeed8a6c07c0-w760.webp"
             },
             {
               "label": "F19",
-              "src": "assets/media/img/17ecebc59b1400bcc012-w760.jpg"
+              "src": "assets/media/img/17ecebc59b1400bcc012-w760.webp"
             },
             {
               "label": "F29",
-              "src": "assets/media/img/9b4a91cd3c8c25ce7a4d-w760.jpg"
+              "src": "assets/media/img/9b4a91cd3c8c25ce7a4d-w760.webp"
             },
             {
               "label": "F38",
-              "src": "assets/media/img/66fc143bd971e401e925-w760.jpg"
+              "src": "assets/media/img/66fc143bd971e401e925-w760.webp"
             }
           ],
           "note": "Fails to realize consistent 3D perspective change across extent levels—Selector rejects (F0)."
@@ -1551,23 +1551,23 @@ window.SIMSHOOT_GALLERY = {
           "frames": [
             {
               "label": "F0",
-              "src": "assets/media/img/eb163ce110a3d0fa6b83-w760.jpg"
+              "src": "assets/media/img/eb163ce110a3d0fa6b83-w760.webp"
             },
             {
               "label": "F10",
-              "src": "assets/media/img/dc7b181b70c6f9a110ea-w760.jpg"
+              "src": "assets/media/img/dc7b181b70c6f9a110ea-w760.webp"
             },
             {
               "label": "F19",
-              "src": "assets/media/img/a87968ae6e3d2c2adb6b-w760.jpg"
+              "src": "assets/media/img/a87968ae6e3d2c2adb6b-w760.webp"
             },
             {
               "label": "F29",
-              "src": "assets/media/img/266deb710e26a9d4d49f-w760.jpg"
+              "src": "assets/media/img/266deb710e26a9d4d49f-w760.webp"
             },
             {
               "label": "F38",
-              "src": "assets/media/img/2f59370b95ab477415db-w760.jpg"
+              "src": "assets/media/img/2f59370b95ab477415db-w760.webp"
             }
           ],
           "note": "Flat plateau across F19–F38 with inconsistent geometry—Selector rejects (F0)."
@@ -1592,23 +1592,23 @@ window.SIMSHOOT_GALLERY = {
           "frames": [
             {
               "label": "F0",
-              "src": "assets/media/img/cdeeb79bd2a914e73f78-w760.jpg"
+              "src": "assets/media/img/cdeeb79bd2a914e73f78-w760.webp"
             },
             {
               "label": "F10",
-              "src": "assets/media/img/01dd63eba84e089fb90a-w760.jpg"
+              "src": "assets/media/img/01dd63eba84e089fb90a-w760.webp"
             },
             {
               "label": "F19",
-              "src": "assets/media/img/66b23088d7bfd7134ffe-w760.jpg"
+              "src": "assets/media/img/66b23088d7bfd7134ffe-w760.webp"
             },
             {
               "label": "F29",
-              "src": "assets/media/img/36093c62a3dcad0f590c-w760.jpg"
+              "src": "assets/media/img/36093c62a3dcad0f590c-w760.webp"
             },
             {
               "label": "F38",
-              "src": "assets/media/img/1f1bf05fd12fcff59ad9-w760.jpg"
+              "src": "assets/media/img/1f1bf05fd12fcff59ad9-w760.webp"
             }
           ],
           "note": "Smooth, monotonic 3D dolly-out across F0→F38 (selected at F19) opening balanced headroom while preserving portrait framing as the subject recedes naturally."
@@ -1620,23 +1620,23 @@ window.SIMSHOOT_GALLERY = {
           "frames": [
             {
               "label": "F0",
-              "src": "assets/media/img/cdeeb79bd2a914e73f78-w760.jpg"
+              "src": "assets/media/img/cdeeb79bd2a914e73f78-w760.webp"
             },
             {
               "label": "F10",
-              "src": "assets/media/img/c2d3a536627a2590c7bf-w760.jpg"
+              "src": "assets/media/img/c2d3a536627a2590c7bf-w760.webp"
             },
             {
               "label": "F19",
-              "src": "assets/media/img/b823e26362c5f5092a2c-w760.jpg"
+              "src": "assets/media/img/b823e26362c5f5092a2c-w760.webp"
             },
             {
               "label": "F29",
-              "src": "assets/media/img/75bc496ed2492c10a794-w760.jpg"
+              "src": "assets/media/img/75bc496ed2492c10a794-w760.webp"
             },
             {
               "label": "F38",
-              "src": "assets/media/img/fc6300f470f80e45d20d-w760.jpg"
+              "src": "assets/media/img/fc6300f470f80e45d20d-w760.webp"
             }
           ],
           "note": "Jumps abruptly to a distant full-body view at F10, stalls across F19–F29, and reverses slightly closer at F38—rejected (F0)."
@@ -1648,23 +1648,23 @@ window.SIMSHOOT_GALLERY = {
           "frames": [
             {
               "label": "F0",
-              "src": "assets/media/img/cdeeb79bd2a914e73f78-w760.jpg"
+              "src": "assets/media/img/cdeeb79bd2a914e73f78-w760.webp"
             },
             {
               "label": "F10",
-              "src": "assets/media/img/bc499f53bf559cc4de35-w760.jpg"
+              "src": "assets/media/img/bc499f53bf559cc4de35-w760.webp"
             },
             {
               "label": "F19",
-              "src": "assets/media/img/f334e41ee2f852ac0a59-w760.jpg"
+              "src": "assets/media/img/f334e41ee2f852ac0a59-w760.webp"
             },
             {
               "label": "F29",
-              "src": "assets/media/img/0df9c6f6b373c0a0101a-w760.jpg"
+              "src": "assets/media/img/0df9c6f6b373c0a0101a-w760.webp"
             },
             {
               "label": "F38",
-              "src": "assets/media/img/282bdabff8974f23e1c6-w760.jpg"
+              "src": "assets/media/img/282bdabff8974f23e1c6-w760.webp"
             }
           ],
           "note": "Collapses immediately at F10 into a distant full-body overhead shot far overshooting the requested framing—rejected (F0)."
@@ -1689,23 +1689,23 @@ window.SIMSHOOT_GALLERY = {
           "frames": [
             {
               "label": "F0",
-              "src": "assets/media/img/6b4305480ff4f4150c7a-w760.jpg"
+              "src": "assets/media/img/6b4305480ff4f4150c7a-w760.webp"
             },
             {
               "label": "F10",
-              "src": "assets/media/img/2682e4e381c874de52b1-w760.jpg"
+              "src": "assets/media/img/2682e4e381c874de52b1-w760.webp"
             },
             {
               "label": "F19",
-              "src": "assets/media/img/b0aeba4040ec2c9b9427-w760.jpg"
+              "src": "assets/media/img/b0aeba4040ec2c9b9427-w760.webp"
             },
             {
               "label": "F29",
-              "src": "assets/media/img/6895d7e0ab32743422c6-w760.jpg"
+              "src": "assets/media/img/6895d7e0ab32743422c6-w760.webp"
             },
             {
               "label": "F38",
-              "src": "assets/media/img/3430ce5d449d10536d08-w760.jpg"
+              "src": "assets/media/img/3430ce5d449d10536d08-w760.webp"
             }
           ],
           "note": "Evenly spaced horizontal translation across F0→F38 (refined and accepted at F15) with locked subject scale and snow pose."
@@ -1717,23 +1717,23 @@ window.SIMSHOOT_GALLERY = {
           "frames": [
             {
               "label": "F0",
-              "src": "assets/media/img/6b4305480ff4f4150c7a-w760.jpg"
+              "src": "assets/media/img/6b4305480ff4f4150c7a-w760.webp"
             },
             {
               "label": "F10",
-              "src": "assets/media/img/c80c52d5c054eb1c23b0-w760.jpg"
+              "src": "assets/media/img/c80c52d5c054eb1c23b0-w760.webp"
             },
             {
               "label": "F19",
-              "src": "assets/media/img/a1ad69db44ac0e2254d0-w760.jpg"
+              "src": "assets/media/img/a1ad69db44ac0e2254d0-w760.webp"
             },
             {
               "label": "F29",
-              "src": "assets/media/img/136b2ddda5d75d4b85f4-w760.jpg"
+              "src": "assets/media/img/136b2ddda5d75d4b85f4-w760.webp"
             },
             {
               "label": "F38",
-              "src": "assets/media/img/f02a094f4265002d88f4-w760.jpg"
+              "src": "assets/media/img/f02a094f4265002d88f4-w760.webp"
             }
           ],
           "note": "Overshoots past center at F10 and saturates at nearly identical positions across F19–F38—Selector rejects (F0)."
@@ -1745,23 +1745,23 @@ window.SIMSHOOT_GALLERY = {
           "frames": [
             {
               "label": "F0",
-              "src": "assets/media/img/6b4305480ff4f4150c7a-w760.jpg"
+              "src": "assets/media/img/6b4305480ff4f4150c7a-w760.webp"
             },
             {
               "label": "F10",
-              "src": "assets/media/img/daecf897149cc1ca762b-w760.jpg"
+              "src": "assets/media/img/daecf897149cc1ca762b-w760.webp"
             },
             {
               "label": "F19",
-              "src": "assets/media/img/cf8e224e0e0654722142-w760.jpg"
+              "src": "assets/media/img/cf8e224e0e0654722142-w760.webp"
             },
             {
               "label": "F29",
-              "src": "assets/media/img/c08f35c61402f6948aaf-w760.jpg"
+              "src": "assets/media/img/c08f35c61402f6948aaf-w760.webp"
             },
             {
               "label": "F38",
-              "src": "assets/media/img/b6c3013f32ad1234949d-w760.jpg"
+              "src": "assets/media/img/b6c3013f32ad1234949d-w760.webp"
             }
           ],
           "note": "Overshoots horizontally at F10 and shrinks the subject across F19–F38 by zooming out—Selector rejects (F0)."
@@ -1786,23 +1786,23 @@ window.SIMSHOOT_GALLERY = {
           "frames": [
             {
               "label": "F0",
-              "src": "assets/media/img/2b3f19e4f447812585bf-w760.jpg"
+              "src": "assets/media/img/2b3f19e4f447812585bf-w760.webp"
             },
             {
               "label": "F10",
-              "src": "assets/media/img/650fd3b1514f17de50cc-w760.jpg"
+              "src": "assets/media/img/650fd3b1514f17de50cc-w760.webp"
             },
             {
               "label": "F19",
-              "src": "assets/media/img/d85fe4f0e487a1699e1e-w760.jpg"
+              "src": "assets/media/img/d85fe4f0e487a1699e1e-w760.webp"
             },
             {
               "label": "F29",
-              "src": "assets/media/img/ff7a65ee821855b9fca8-w760.jpg"
+              "src": "assets/media/img/ff7a65ee821855b9fca8-w760.webp"
             },
             {
               "label": "F38",
-              "src": "assets/media/img/850b68c2e0f7ee7fc962-w760.jpg"
+              "src": "assets/media/img/850b68c2e0f7ee7fc962-w760.webp"
             }
           ],
           "note": "Smooth optical focal-length progression (refined and selected at F15)."
@@ -1814,23 +1814,23 @@ window.SIMSHOOT_GALLERY = {
           "frames": [
             {
               "label": "F0",
-              "src": "assets/media/img/2b3f19e4f447812585bf-w760.jpg"
+              "src": "assets/media/img/2b3f19e4f447812585bf-w760.webp"
             },
             {
               "label": "F10",
-              "src": "assets/media/img/60c41587d8930fb9dcaa-w760.jpg"
+              "src": "assets/media/img/60c41587d8930fb9dcaa-w760.webp"
             },
             {
               "label": "F19",
-              "src": "assets/media/img/b833f2d3b37b5bd3a410-w760.jpg"
+              "src": "assets/media/img/b833f2d3b37b5bd3a410-w760.webp"
             },
             {
               "label": "F29",
-              "src": "assets/media/img/50fd69ae98863bdb406e-w760.jpg"
+              "src": "assets/media/img/50fd69ae98863bdb406e-w760.webp"
             },
             {
               "label": "F38",
-              "src": "assets/media/img/c2a15fe66de67e9e0e81-w760.jpg"
+              "src": "assets/media/img/c2a15fe66de67e9e0e81-w760.webp"
             }
           ],
           "note": "Uneven scale jumps and subtle texture re-synthesis across independent prompts."
@@ -1842,23 +1842,23 @@ window.SIMSHOOT_GALLERY = {
           "frames": [
             {
               "label": "F0",
-              "src": "assets/media/img/2b3f19e4f447812585bf-w760.jpg"
+              "src": "assets/media/img/2b3f19e4f447812585bf-w760.webp"
             },
             {
               "label": "F10",
-              "src": "assets/media/img/4c93f154db62db44c34d-w760.jpg"
+              "src": "assets/media/img/4c93f154db62db44c34d-w760.webp"
             },
             {
               "label": "F19",
-              "src": "assets/media/img/6e6b42f7e097cc7b8c84-w760.jpg"
+              "src": "assets/media/img/6e6b42f7e097cc7b8c84-w760.webp"
             },
             {
               "label": "F29",
-              "src": "assets/media/img/60e7cb28591cfc26a734-w760.jpg"
+              "src": "assets/media/img/60e7cb28591cfc26a734-w760.webp"
             },
             {
               "label": "F38",
-              "src": "assets/media/img/080b346a25696780b794-w760.jpg"
+              "src": "assets/media/img/080b346a25696780b794-w760.webp"
             }
           ],
           "note": "Inverted zoom extent (F38 < F19 < F29 < F10)—extent prompt fails as a monotonic scale dial."
@@ -1883,23 +1883,23 @@ window.SIMSHOOT_GALLERY = {
           "frames": [
             {
               "label": "F0",
-              "src": "assets/media/img/5a14274c13ff64c9ff76-w760.jpg"
+              "src": "assets/media/img/5a14274c13ff64c9ff76-w760.webp"
             },
             {
               "label": "F10",
-              "src": "assets/media/img/09ea5134bf8e6e00c5c5-w760.jpg"
+              "src": "assets/media/img/09ea5134bf8e6e00c5c5-w760.webp"
             },
             {
               "label": "F19",
-              "src": "assets/media/img/d3c1b699de2dcf0ff647-w760.jpg"
+              "src": "assets/media/img/d3c1b699de2dcf0ff647-w760.webp"
             },
             {
               "label": "F29",
-              "src": "assets/media/img/5e0e2e9725bb68a74837-w760.jpg"
+              "src": "assets/media/img/5e0e2e9725bb68a74837-w760.webp"
             },
             {
               "label": "F38",
-              "src": "assets/media/img/6da45a2905e3b64cc74e-w760.jpg"
+              "src": "assets/media/img/6da45a2905e3b64cc74e-w760.webp"
             }
           ],
           "note": "Smooth, physically consistent bokeh ramp from F0→F38 with locked facial and clothing detail."
@@ -1911,23 +1911,23 @@ window.SIMSHOOT_GALLERY = {
           "frames": [
             {
               "label": "F0",
-              "src": "assets/media/img/5a14274c13ff64c9ff76-w760.jpg"
+              "src": "assets/media/img/5a14274c13ff64c9ff76-w760.webp"
             },
             {
               "label": "F10",
-              "src": "assets/media/img/1f98d6fb0948ab82315b-w760.jpg"
+              "src": "assets/media/img/1f98d6fb0948ab82315b-w760.webp"
             },
             {
               "label": "F19",
-              "src": "assets/media/img/aec3280e81f8339a8284-w760.jpg"
+              "src": "assets/media/img/aec3280e81f8339a8284-w760.webp"
             },
             {
               "label": "F29",
-              "src": "assets/media/img/f6eeee30f6307995a1b9-w760.jpg"
+              "src": "assets/media/img/f6eeee30f6307995a1b9-w760.webp"
             },
             {
               "label": "F38",
-              "src": "assets/media/img/8bda71a5c442796a6259-w760.jpg"
+              "src": "assets/media/img/8bda71a5c442796a6259-w760.webp"
             }
           ],
           "note": "Inconsistent blur strength and subtle re-synthesis texture shifts across independent extent prompts."
@@ -1939,23 +1939,23 @@ window.SIMSHOOT_GALLERY = {
           "frames": [
             {
               "label": "F0",
-              "src": "assets/media/img/5a14274c13ff64c9ff76-w760.jpg"
+              "src": "assets/media/img/5a14274c13ff64c9ff76-w760.webp"
             },
             {
               "label": "F10",
-              "src": "assets/media/img/971e561e5df4ebabe7a2-w760.jpg"
+              "src": "assets/media/img/971e561e5df4ebabe7a2-w760.webp"
             },
             {
               "label": "F19",
-              "src": "assets/media/img/fd9132b16112a0289d61-w760.jpg"
+              "src": "assets/media/img/fd9132b16112a0289d61-w760.webp"
             },
             {
               "label": "F29",
-              "src": "assets/media/img/c73faaa68c7ca14a971c-w760.jpg"
+              "src": "assets/media/img/c73faaa68c7ca14a971c-w760.webp"
             },
             {
               "label": "F38",
-              "src": "assets/media/img/723f9668aeb1bba72565-w760.jpg"
+              "src": "assets/media/img/723f9668aeb1bba72565-w760.webp"
             }
           ],
           "note": "Severe non-monotonic reversal (F29 < F38 < F19 < F10) and off-target shifts—rejected (F0)."
@@ -1980,25 +1980,25 @@ window.SIMSHOOT_GALLERY = {
               "state_label": "S0",
               "action_label": "Original Input",
               "outcome": "input",
-              "src": "assets/media/img/cb7cc9413079b8cacd7d-w640.jpg"
+              "src": "assets/media/img/cb7cc9413079b8cacd7d-w640.webp"
             },
             {
               "state_label": "S1",
               "action_label": "pose.hands_clasped_front()",
               "outcome": "accepted",
-              "src": "assets/media/img/39ed94d4e9cfe9f76297-w640.jpg"
+              "src": "assets/media/img/39ed94d4e9cfe9f76297-w640.webp"
             },
             {
               "state_label": "S2",
               "action_label": "expression.open(\"The person forms a gentle closed-lip smile, keeping the eyes directed toward the camera.\")",
               "outcome": "accepted",
-              "src": "assets/media/img/4d3ab862fdab2b16fe2c-w640.jpg"
+              "src": "assets/media/img/4d3ab862fdab2b16fe2c-w640.webp"
             },
             {
               "state_label": "S3",
               "action_label": "light.key_side(side=image_left)",
               "outcome": "accepted",
-              "src": "assets/media/img/e0ce5ba1ee029c1046c2-w640.jpg"
+              "src": "assets/media/img/e0ce5ba1ee029c1046c2-w640.webp"
             }
           ],
           "note": "3 edits · Resolves S0's motion-blurred hands cleanly, adds a gentle closed-lip smile and soft directional light, and preserves crisp satin folds, night sky, and identity."
@@ -2012,25 +2012,25 @@ window.SIMSHOOT_GALLERY = {
               "state_label": "S0",
               "action_label": "Original Input",
               "outcome": "input",
-              "src": "assets/media/img/cb7cc9413079b8cacd7d-w640.jpg"
+              "src": "assets/media/img/cb7cc9413079b8cacd7d-w640.webp"
             },
             {
               "state_label": "S1",
               "action_label": "camera.zoom(direction=in)",
               "outcome": "accepted",
-              "src": "assets/media/img/2bf468525bbcd47796a9-w640.jpg"
+              "src": "assets/media/img/2bf468525bbcd47796a9-w640.webp"
             },
             {
               "state_label": "S2",
               "action_label": "pose.hands_clasped_front()",
               "outcome": "accepted",
-              "src": "assets/media/img/5fae8bae3bc2bf675603-w640.jpg"
+              "src": "assets/media/img/5fae8bae3bc2bf675603-w640.webp"
             },
             {
               "state_label": "S3",
               "action_label": "expression.closed_lip_smile()",
               "outcome": "accepted",
-              "src": "assets/media/img/b23d36a63e7bd822d226-w640.jpg"
+              "src": "assets/media/img/b23d36a63e7bd822d226-w640.webp"
             }
           ],
           "note": "3 edits · Fuses fingers into stubby malformed clasped hands, turns skin waxy warm-orange, and softens black satin texture."
@@ -2044,25 +2044,25 @@ window.SIMSHOOT_GALLERY = {
               "state_label": "S0",
               "action_label": "Original Input",
               "outcome": "input",
-              "src": "assets/media/img/cb7cc9413079b8cacd7d-w640.jpg"
+              "src": "assets/media/img/cb7cc9413079b8cacd7d-w640.webp"
             },
             {
               "state_label": "S1",
               "action_label": "camera.zoom(direction=in)",
               "outcome": "accepted",
-              "src": "assets/media/img/fdccf177e598f25c273f-w640.jpg"
+              "src": "assets/media/img/fdccf177e598f25c273f-w640.webp"
             },
             {
               "state_label": "S2",
               "action_label": "light.key_side(side=image_left) (refined retry)",
               "outcome": "accepted",
-              "src": "assets/media/img/8ceaf451b56abe112837-w640.jpg"
+              "src": "assets/media/img/8ceaf451b56abe112837-w640.webp"
             },
             {
               "state_label": "S3",
               "action_label": "pose.open(\"The person rests their own right hand flat across the abdomen with relaxed fingers, keeping the left forearm and hand, head, torso and expression unchanged.\")",
               "outcome": "accepted",
-              "src": "assets/media/img/88f9c7159b44fb5e71a5-w640.jpg"
+              "src": "assets/media/img/88f9c7159b44fb5e71a5-w640.webp"
             }
           ],
           "note": "3 edits · Accumulates blotchy discoloration on the upper arm, coarse night-sky grain, streaky skirt noise, and harsh facial over-sharpening."
@@ -2085,25 +2085,25 @@ window.SIMSHOOT_GALLERY = {
               "state_label": "S0",
               "action_label": "Original Input",
               "outcome": "input",
-              "src": "assets/media/img/86ac9e7fb1c85ffbede9-w640.jpg"
+              "src": "assets/media/img/86ac9e7fb1c85ffbede9-w640.webp"
             },
             {
               "state_label": "S1",
               "action_label": "camera.zoom(direction=in)",
               "outcome": "accepted",
-              "src": "assets/media/img/816d73a481a13a3398bc-w640.jpg"
+              "src": "assets/media/img/816d73a481a13a3398bc-w640.webp"
             },
             {
               "state_label": "S2",
               "action_label": "pose.open(\"The person supports their own left cheek lightly with their own left fingertips beside the mouth, leaving the lips fully visible and keeping the head and their own right arm unchanged.\")",
               "outcome": "accepted",
-              "src": "assets/media/img/28b5310ad6ee254d5ba2-w640.jpg"
+              "src": "assets/media/img/28b5310ad6ee254d5ba2-w640.webp"
             },
             {
               "state_label": "S3",
               "action_label": "pose.open(\"The person brings their own right elbow closer to their waist while keeping their own right hand and lighter steady at the same candle, their torso still, and their own left fingertips against their left cheek.\")",
               "outcome": "accepted",
-              "src": "assets/media/img/d035e63893274b350a9f-w640.jpg"
+              "src": "assets/media/img/d035e63893274b350a9f-w640.webp"
             }
           ],
           "note": "3 edits · Lowers hand to reveal a gentle natural smile while keeping spotless wall, faithful identity, lamp, art, and cake intact."
@@ -2117,25 +2117,25 @@ window.SIMSHOOT_GALLERY = {
               "state_label": "S0",
               "action_label": "Original Input",
               "outcome": "input",
-              "src": "assets/media/img/86ac9e7fb1c85ffbede9-w640.jpg"
+              "src": "assets/media/img/86ac9e7fb1c85ffbede9-w640.webp"
             },
             {
               "state_label": "S1",
               "action_label": "camera.zoom(direction=in)",
               "outcome": "accepted",
-              "src": "assets/media/img/a89849f134d9ff505609-w640.jpg"
+              "src": "assets/media/img/a89849f134d9ff505609-w640.webp"
             },
             {
               "state_label": "S2",
               "action_label": "pose.open(\"The person rests their own left fingertips lightly against their own left cheek, with the palm clear of the mouth, keeping the head and their own right arm unchanged.\")",
               "outcome": "accepted",
-              "src": "assets/media/img/5c76c997718c8367fa31-w640.jpg"
+              "src": "assets/media/img/5c76c997718c8367fa31-w640.webp"
             },
             {
               "state_label": "S3",
               "action_label": "pose.open(\"The person brings their own right elbow closer to their waist while keeping the lighter aimed at the same candle and keeping the left hand and head unchanged.\")",
               "outcome": "accepted",
-              "src": "assets/media/img/c78f18b8a74f9d0f0adf-w640.jpg"
+              "src": "assets/media/img/c78f18b8a74f9d0f0adf-w640.webp"
             }
           ],
           "note": "3 edits · Zooms in aggressively, erases hanging lamp and wall art, replaces facial identity with soft waxy skin, and mutates cake."
@@ -2149,19 +2149,19 @@ window.SIMSHOOT_GALLERY = {
               "state_label": "S0",
               "action_label": "Original Input",
               "outcome": "input",
-              "src": "assets/media/img/86ac9e7fb1c85ffbede9-w640.jpg"
+              "src": "assets/media/img/86ac9e7fb1c85ffbede9-w640.webp"
             },
             {
               "state_label": "S1",
               "action_label": "camera.zoom(direction=in)",
               "outcome": "accepted",
-              "src": "assets/media/img/ea1d43f31dde4483f45a-w640.jpg"
+              "src": "assets/media/img/ea1d43f31dde4483f45a-w640.webp"
             },
             {
               "state_label": "S2",
               "action_label": "pose.open(\"The person moves their own left hand away from the mouth so the left fingertips rest lightly on their own left cheek beside the lips, keeping the mouth fully visible and the right arm unchanged.\")",
               "outcome": "accepted",
-              "src": "assets/media/img/cf50042e2a7a54c1f8d3-w640.jpg"
+              "src": "assets/media/img/cf50042e2a7a54c1f8d3-w640.webp"
             }
           ],
           "note": "2 edits · Covers the beige wall in grey-brown mottled noise patches and applies harsh, crunchy sharpening to hair, skin, and cake."
@@ -2184,25 +2184,25 @@ window.SIMSHOOT_GALLERY = {
               "state_label": "S0",
               "action_label": "Original Input",
               "outcome": "input",
-              "src": "assets/media/img/de29783d286e1085eff6-w640.jpg"
+              "src": "assets/media/img/de29783d286e1085eff6-w640.webp"
             },
             {
               "state_label": "S1",
               "action_label": "pose.hands_clasped_lap()",
               "outcome": "accepted",
-              "src": "assets/media/img/f45d9d320464c7ea7653-w640.jpg"
+              "src": "assets/media/img/f45d9d320464c7ea7653-w640.webp"
             },
             {
               "state_label": "S2",
               "action_label": "camera.reframe_y(direction=image_up) (refined retry)",
               "outcome": "accepted",
-              "src": "assets/media/img/4ec0242ffdc8fd6bcc84-w640.jpg"
+              "src": "assets/media/img/4ec0242ffdc8fd6bcc84-w640.webp"
             },
             {
               "state_label": "S3",
               "action_label": "light.background(direction=darker)",
               "outcome": "accepted",
-              "src": "assets/media/img/6cb99684046056341c14-w640.jpg"
+              "src": "assets/media/img/6cb99684046056341c14-w640.webp"
             }
           ],
           "note": "3 edits · Settles the motion-blurred hands neatly in the lap while preserving the car headliner, window pillar, golden grassland, and faithful identity."
@@ -2216,25 +2216,25 @@ window.SIMSHOOT_GALLERY = {
               "state_label": "S0",
               "action_label": "Original Input",
               "outcome": "input",
-              "src": "assets/media/img/de29783d286e1085eff6-w640.jpg"
+              "src": "assets/media/img/de29783d286e1085eff6-w640.webp"
             },
             {
               "state_label": "S1",
               "action_label": "camera.zoom(direction=in)",
               "outcome": "accepted",
-              "src": "assets/media/img/83a4058eeb70245cf431-w640.jpg"
+              "src": "assets/media/img/83a4058eeb70245cf431-w640.webp"
             },
             {
               "state_label": "S2",
               "action_label": "camera.zoom(direction=out) (refined retry)",
               "outcome": "accepted",
-              "src": "assets/media/img/16d037f12bf482722821-w640.jpg"
+              "src": "assets/media/img/16d037f12bf482722821-w640.webp"
             },
             {
               "state_label": "S3",
               "action_label": "light.background(direction=darker)",
               "outcome": "accepted",
-              "src": "assets/media/img/a62595f30ed5cc6a4624-w640.jpg"
+              "src": "assets/media/img/a62595f30ed5cc6a4624-w640.webp"
             }
           ],
           "note": "3 edits · Over-zooms then blows out the window before replacing the outdoor grassland scenery with an opaque dark-brown wall and waxy skin."
@@ -2248,19 +2248,19 @@ window.SIMSHOOT_GALLERY = {
               "state_label": "S0",
               "action_label": "Original Input",
               "outcome": "input",
-              "src": "assets/media/img/de29783d286e1085eff6-w640.jpg"
+              "src": "assets/media/img/de29783d286e1085eff6-w640.webp"
             },
             {
               "state_label": "S1",
               "action_label": "camera.zoom(direction=in)",
               "outcome": "accepted",
-              "src": "assets/media/img/441af2dbe6ff08f4f87b-w640.jpg"
+              "src": "assets/media/img/441af2dbe6ff08f4f87b-w640.webp"
             },
             {
               "state_label": "S2",
               "action_label": "camera.zoom(direction=in) (refined retry)",
               "outcome": "accepted",
-              "src": "assets/media/img/85c16b0f3ddcbe6b6865-w640.jpg"
+              "src": "assets/media/img/85c16b0f3ddcbe6b6865-w640.webp"
             }
           ],
           "note": "2 edits · Leaves the gesturing hands motion-blurred and erases the brown car ceiling into blown-out white sky with a severed window pillar."
@@ -2283,25 +2283,25 @@ window.SIMSHOOT_GALLERY = {
               "state_label": "S0",
               "action_label": "Original Input",
               "outcome": "input",
-              "src": "assets/media/img/97b12850675e63598f60-w640.jpg"
+              "src": "assets/media/img/97b12850675e63598f60-w640.webp"
             },
             {
               "state_label": "S1",
               "action_label": "camera.dolly(direction=farther)",
               "outcome": "accepted",
-              "src": "assets/media/img/e85cacf95a49b2c2ee18-w640.jpg"
+              "src": "assets/media/img/e85cacf95a49b2c2ee18-w640.webp"
             },
             {
               "state_label": "S2",
               "action_label": "pose.open(\"The person rests their own right hand lightly at their own right side of the belt with relaxed fingers and a naturally bent elbow, keeping their left arm, torso, shoulders, and head unchanged.\")",
               "outcome": "accepted",
-              "src": "assets/media/img/56f90d74b0d31c7aef5c-w640.jpg"
+              "src": "assets/media/img/56f90d74b0d31c7aef5c-w640.webp"
             },
             {
               "state_label": "S3",
               "action_label": "expression.open(\"The person brings their lips gently together with both mouth corners remaining lifted, keeping their eyes, gaze, brows, and cheeks unchanged.\")",
               "outcome": "accepted",
-              "src": "assets/media/img/8b13375d1092b970aa44-w640.jpg"
+              "src": "assets/media/img/8b13375d1092b970aa44-w640.webp"
             }
           ],
           "note": "3 edits · Preserves balanced framing, bright architectural tones, crisp white quilted coat, and exact identity with a calm smile."
@@ -2315,25 +2315,25 @@ window.SIMSHOOT_GALLERY = {
               "state_label": "S0",
               "action_label": "Original Input",
               "outcome": "input",
-              "src": "assets/media/img/97b12850675e63598f60-w640.jpg"
+              "src": "assets/media/img/97b12850675e63598f60-w640.webp"
             },
             {
               "state_label": "S1",
               "action_label": "camera.dolly(direction=farther)",
               "outcome": "accepted",
-              "src": "assets/media/img/56d569af66859f43bac6-w640.jpg"
+              "src": "assets/media/img/56d569af66859f43bac6-w640.webp"
             },
             {
               "state_label": "S2",
               "action_label": "pose.open(\"The person rests their own right hand at their own right side of the belt with relaxed fingers and a naturally bent right elbow, keeping the right shoulder relaxed, the torso still and the other arm unchanged.\")",
               "outcome": "accepted",
-              "src": "assets/media/img/95215811179a44e5c052-w640.jpg"
+              "src": "assets/media/img/95215811179a44e5c052-w640.webp"
             },
             {
               "state_label": "S3",
               "action_label": "expression.open(\"The person brings their lips gently together with both mouth corners remaining lifted in a natural closed-lip smile, keeping the eyes, gaze and brows unchanged.\")",
               "outcome": "accepted",
-              "src": "assets/media/img/6291147ed393436bdc27-w640.jpg"
+              "src": "assets/media/img/6291147ed393436bdc27-w640.webp"
             }
           ],
           "note": "3 edits · Collapses into an extreme distant zoom-out with dull flat grey lighting, stiff elongated coat, and tiny drifted face."
@@ -2347,25 +2347,25 @@ window.SIMSHOOT_GALLERY = {
               "state_label": "S0",
               "action_label": "Original Input",
               "outcome": "input",
-              "src": "assets/media/img/97b12850675e63598f60-w640.jpg"
+              "src": "assets/media/img/97b12850675e63598f60-w640.webp"
             },
             {
               "state_label": "S1",
               "action_label": "camera.dolly(direction=farther)",
               "outcome": "accepted",
-              "src": "assets/media/img/ee307f57eb564daf8a8a-w640.jpg"
+              "src": "assets/media/img/ee307f57eb564daf8a8a-w640.webp"
             },
             {
               "state_label": "S2",
               "action_label": "pose.open(\"The person rests their own right hand lightly on the belt at their outer right waist, away from the buckle, with a naturally bent elbow, keeping the left arm, facial expression, and original photographic texture unchanged.\")",
               "outcome": "accepted",
-              "src": "assets/media/img/2a80b5b853906f48631d-w640.jpg"
+              "src": "assets/media/img/2a80b5b853906f48631d-w640.webp"
             },
             {
               "state_label": "S3",
               "action_label": "expression.open(\"The person rests both lips gently together with the mouth corners lifted and no teeth visible, keeping the eyes, brows, gaze, facial contours, and existing skin texture unchanged without added sharpening or contrast.\")",
               "outcome": "accepted",
-              "src": "assets/media/img/a0e17c7d8152d3e15ada-w640.jpg"
+              "src": "assets/media/img/a0e17c7d8152d3e15ada-w640.webp"
             }
           ],
           "note": "3 edits · Breaks down across the full image with severe mosaic sharpening and chromatic noise on coat, face, and building facade."
@@ -2416,7 +2416,7 @@ window.SIMSHOOT_GALLERY = {
           "label": "S0 (Input)",
           "round": 0,
           "note": "Original portrait",
-          "src": "assets/media/img/93afe223a49fb9d0a262-w720.jpg"
+          "src": "assets/media/img/93afe223a49fb9d0a262-w720.webp"
         },
         {
           "index": 1,
@@ -2424,7 +2424,7 @@ window.SIMSHOOT_GALLERY = {
           "label": "S1",
           "round": 1,
           "note": "Pose · F38",
-          "src": "assets/media/img/b077e83e0e15fae698d2-w720.jpg"
+          "src": "assets/media/img/b077e83e0e15fae698d2-w720.webp"
         },
         {
           "index": 2,
@@ -2432,7 +2432,7 @@ window.SIMSHOOT_GALLERY = {
           "label": "S2",
           "round": 2,
           "note": "Gaze · F19",
-          "src": "assets/media/img/89fe09a7e2def7e3845a-w720.jpg"
+          "src": "assets/media/img/89fe09a7e2def7e3845a-w720.webp"
         },
         {
           "index": 3,
@@ -2440,7 +2440,7 @@ window.SIMSHOOT_GALLERY = {
           "label": "S3 (Final)",
           "round": 3,
           "note": "Orbit · F17",
-          "src": "assets/media/img/1a93ab48be1f6852e971-w720.jpg"
+          "src": "assets/media/img/1a93ab48be1f6852e971-w720.webp"
         }
       ],
       "rounds": [
@@ -2475,8 +2475,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F0",
               "frame_index": 0,
-              "src": "assets/media/img/93afe223a49fb9d0a262-w420.jpg",
-              "src_hi": "assets/media/img/93afe223a49fb9d0a262-w720.jpg",
+              "src": "assets/media/img/93afe223a49fb9d0a262-w420.webp",
+              "src_hi": "assets/media/img/93afe223a49fb9d0a262-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -2486,8 +2486,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F10",
               "frame_index": 10,
-              "src": "assets/media/img/f352f9c1f4076a3016fb-w420.jpg",
-              "src_hi": "assets/media/img/f352f9c1f4076a3016fb-w720.jpg",
+              "src": "assets/media/img/f352f9c1f4076a3016fb-w420.webp",
+              "src_hi": "assets/media/img/f352f9c1f4076a3016fb-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -2497,8 +2497,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F19",
               "frame_index": 19,
-              "src": "assets/media/img/2ff9899d02f3ab81d7a9-w420.jpg",
-              "src_hi": "assets/media/img/2ff9899d02f3ab81d7a9-w720.jpg",
+              "src": "assets/media/img/2ff9899d02f3ab81d7a9-w420.webp",
+              "src_hi": "assets/media/img/2ff9899d02f3ab81d7a9-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -2508,8 +2508,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F29",
               "frame_index": 29,
-              "src": "assets/media/img/fb53c56ca516c1ee9503-w420.jpg",
-              "src_hi": "assets/media/img/fb53c56ca516c1ee9503-w720.jpg",
+              "src": "assets/media/img/fb53c56ca516c1ee9503-w420.webp",
+              "src_hi": "assets/media/img/fb53c56ca516c1ee9503-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -2519,8 +2519,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F38",
               "frame_index": 38,
-              "src": "assets/media/img/b077e83e0e15fae698d2-w420.jpg",
-              "src_hi": "assets/media/img/b077e83e0e15fae698d2-w720.jpg",
+              "src": "assets/media/img/b077e83e0e15fae698d2-w420.webp",
+              "src_hi": "assets/media/img/b077e83e0e15fae698d2-w720.webp",
               "chosen": true,
               "in_bracket": false,
               "is_new": false,
@@ -2563,8 +2563,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F0",
               "frame_index": 0,
-              "src": "assets/media/img/b077e83e0e15fae698d2-w420.jpg",
-              "src_hi": "assets/media/img/b077e83e0e15fae698d2-w720.jpg",
+              "src": "assets/media/img/b077e83e0e15fae698d2-w420.webp",
+              "src_hi": "assets/media/img/b077e83e0e15fae698d2-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -2574,8 +2574,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F10",
               "frame_index": 10,
-              "src": "assets/media/img/093dcb565af5e8f19fd3-w420.jpg",
-              "src_hi": "assets/media/img/093dcb565af5e8f19fd3-w720.jpg",
+              "src": "assets/media/img/093dcb565af5e8f19fd3-w420.webp",
+              "src_hi": "assets/media/img/093dcb565af5e8f19fd3-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -2585,8 +2585,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F19",
               "frame_index": 19,
-              "src": "assets/media/img/89fe09a7e2def7e3845a-w420.jpg",
-              "src_hi": "assets/media/img/89fe09a7e2def7e3845a-w720.jpg",
+              "src": "assets/media/img/89fe09a7e2def7e3845a-w420.webp",
+              "src_hi": "assets/media/img/89fe09a7e2def7e3845a-w720.webp",
               "chosen": true,
               "in_bracket": false,
               "is_new": false,
@@ -2596,8 +2596,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F29",
               "frame_index": 29,
-              "src": "assets/media/img/0fd5ca4c93846c1f1c51-w420.jpg",
-              "src_hi": "assets/media/img/0fd5ca4c93846c1f1c51-w720.jpg",
+              "src": "assets/media/img/0fd5ca4c93846c1f1c51-w420.webp",
+              "src_hi": "assets/media/img/0fd5ca4c93846c1f1c51-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -2607,8 +2607,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F38",
               "frame_index": 38,
-              "src": "assets/media/img/9d1c0326fc95372d213e-w420.jpg",
-              "src_hi": "assets/media/img/9d1c0326fc95372d213e-w720.jpg",
+              "src": "assets/media/img/9d1c0326fc95372d213e-w420.webp",
+              "src_hi": "assets/media/img/9d1c0326fc95372d213e-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -2654,8 +2654,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F0",
               "frame_index": 0,
-              "src": "assets/media/img/89fe09a7e2def7e3845a-w420.jpg",
-              "src_hi": "assets/media/img/89fe09a7e2def7e3845a-w720.jpg",
+              "src": "assets/media/img/89fe09a7e2def7e3845a-w420.webp",
+              "src_hi": "assets/media/img/89fe09a7e2def7e3845a-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -2665,8 +2665,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F10",
               "frame_index": 10,
-              "src": "assets/media/img/8df8ec57100b5251cf9f-w420.jpg",
-              "src_hi": "assets/media/img/8df8ec57100b5251cf9f-w720.jpg",
+              "src": "assets/media/img/8df8ec57100b5251cf9f-w420.webp",
+              "src_hi": "assets/media/img/8df8ec57100b5251cf9f-w720.webp",
               "chosen": false,
               "in_bracket": true,
               "is_new": false,
@@ -2676,8 +2676,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F19",
               "frame_index": 19,
-              "src": "assets/media/img/4495222cccca71bee30b-w420.jpg",
-              "src_hi": "assets/media/img/4495222cccca71bee30b-w720.jpg",
+              "src": "assets/media/img/4495222cccca71bee30b-w420.webp",
+              "src_hi": "assets/media/img/4495222cccca71bee30b-w720.webp",
               "chosen": false,
               "in_bracket": true,
               "is_new": false,
@@ -2687,8 +2687,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F29",
               "frame_index": 29,
-              "src": "assets/media/img/4bfdfe594906a0d4e819-w420.jpg",
-              "src_hi": "assets/media/img/4bfdfe594906a0d4e819-w720.jpg",
+              "src": "assets/media/img/4bfdfe594906a0d4e819-w420.webp",
+              "src_hi": "assets/media/img/4bfdfe594906a0d4e819-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -2698,8 +2698,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F38",
               "frame_index": 38,
-              "src": "assets/media/img/517a7a818a5c2beb7cd1-w420.jpg",
-              "src_hi": "assets/media/img/517a7a818a5c2beb7cd1-w720.jpg",
+              "src": "assets/media/img/517a7a818a5c2beb7cd1-w420.webp",
+              "src_hi": "assets/media/img/517a7a818a5c2beb7cd1-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -2711,8 +2711,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F10",
               "frame_index": 10,
-              "src": "assets/media/img/8df8ec57100b5251cf9f-w420.jpg",
-              "src_hi": "assets/media/img/8df8ec57100b5251cf9f-w720.jpg",
+              "src": "assets/media/img/8df8ec57100b5251cf9f-w420.webp",
+              "src_hi": "assets/media/img/8df8ec57100b5251cf9f-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -2722,8 +2722,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F12",
               "frame_index": 12,
-              "src": "assets/media/img/fbe2c381f2d35c1a2120-w420.jpg",
-              "src_hi": "assets/media/img/fbe2c381f2d35c1a2120-w720.jpg",
+              "src": "assets/media/img/fbe2c381f2d35c1a2120-w420.webp",
+              "src_hi": "assets/media/img/fbe2c381f2d35c1a2120-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": true,
@@ -2733,8 +2733,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F15",
               "frame_index": 15,
-              "src": "assets/media/img/416bc595d27db805b35f-w420.jpg",
-              "src_hi": "assets/media/img/416bc595d27db805b35f-w720.jpg",
+              "src": "assets/media/img/416bc595d27db805b35f-w420.webp",
+              "src_hi": "assets/media/img/416bc595d27db805b35f-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": true,
@@ -2744,8 +2744,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F17",
               "frame_index": 17,
-              "src": "assets/media/img/1a93ab48be1f6852e971-w420.jpg",
-              "src_hi": "assets/media/img/1a93ab48be1f6852e971-w720.jpg",
+              "src": "assets/media/img/1a93ab48be1f6852e971-w420.webp",
+              "src_hi": "assets/media/img/1a93ab48be1f6852e971-w720.webp",
               "chosen": true,
               "in_bracket": false,
               "is_new": true,
@@ -2755,8 +2755,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F19",
               "frame_index": 19,
-              "src": "assets/media/img/4495222cccca71bee30b-w420.jpg",
-              "src_hi": "assets/media/img/4495222cccca71bee30b-w720.jpg",
+              "src": "assets/media/img/4495222cccca71bee30b-w420.webp",
+              "src_hi": "assets/media/img/4495222cccca71bee30b-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -2810,8 +2810,8 @@ window.SIMSHOOT_GALLERY = {
           "done",
           "done"
         ],
-        "before_src": "assets/media/img/93afe223a49fb9d0a262-w720.jpg",
-        "after_src": "assets/media/img/1a93ab48be1f6852e971-w720.jpg",
+        "before_src": "assets/media/img/93afe223a49fb9d0a262-w720.webp",
+        "after_src": "assets/media/img/1a93ab48be1f6852e971-w720.webp",
         "final_label": "S3"
       }
     },
@@ -2857,7 +2857,7 @@ window.SIMSHOOT_GALLERY = {
           "label": "S0 (Input)",
           "round": 0,
           "note": "Original portrait",
-          "src": "assets/media/img/8681153f51f9090c9b6c-w720.jpg"
+          "src": "assets/media/img/8681153f51f9090c9b6c-w720.webp"
         },
         {
           "index": 1,
@@ -2865,7 +2865,7 @@ window.SIMSHOOT_GALLERY = {
           "label": "S1",
           "round": 1,
           "note": "Pose · F19",
-          "src": "assets/media/img/bd873acebe29b24e47d3-w720.jpg"
+          "src": "assets/media/img/bd873acebe29b24e47d3-w720.webp"
         },
         {
           "index": 2,
@@ -2873,7 +2873,7 @@ window.SIMSHOOT_GALLERY = {
           "label": "S2",
           "round": 2,
           "note": "Smile · F12",
-          "src": "assets/media/img/4b47e8bee6ca5d42edd6-w720.jpg"
+          "src": "assets/media/img/4b47e8bee6ca5d42edd6-w720.webp"
         },
         {
           "index": 3,
@@ -2881,7 +2881,7 @@ window.SIMSHOOT_GALLERY = {
           "label": "S3 (Final)",
           "round": 4,
           "note": "Fill Light · F29",
-          "src": "assets/media/img/24b02cbec809da0b8cf7-w720.jpg"
+          "src": "assets/media/img/24b02cbec809da0b8cf7-w720.webp"
         }
       ],
       "rounds": [
@@ -2916,8 +2916,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F0",
               "frame_index": 0,
-              "src": "assets/media/img/8681153f51f9090c9b6c-w420.jpg",
-              "src_hi": "assets/media/img/8681153f51f9090c9b6c-w720.jpg",
+              "src": "assets/media/img/8681153f51f9090c9b6c-w420.webp",
+              "src_hi": "assets/media/img/8681153f51f9090c9b6c-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -2927,8 +2927,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F10",
               "frame_index": 10,
-              "src": "assets/media/img/0c849cf9388e6b062e49-w420.jpg",
-              "src_hi": "assets/media/img/0c849cf9388e6b062e49-w720.jpg",
+              "src": "assets/media/img/0c849cf9388e6b062e49-w420.webp",
+              "src_hi": "assets/media/img/0c849cf9388e6b062e49-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -2938,8 +2938,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F19",
               "frame_index": 19,
-              "src": "assets/media/img/bd873acebe29b24e47d3-w420.jpg",
-              "src_hi": "assets/media/img/bd873acebe29b24e47d3-w720.jpg",
+              "src": "assets/media/img/bd873acebe29b24e47d3-w420.webp",
+              "src_hi": "assets/media/img/bd873acebe29b24e47d3-w720.webp",
               "chosen": true,
               "in_bracket": false,
               "is_new": false,
@@ -2949,8 +2949,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F29",
               "frame_index": 29,
-              "src": "assets/media/img/4f15c521a459506999a6-w420.jpg",
-              "src_hi": "assets/media/img/4f15c521a459506999a6-w720.jpg",
+              "src": "assets/media/img/4f15c521a459506999a6-w420.webp",
+              "src_hi": "assets/media/img/4f15c521a459506999a6-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -2960,8 +2960,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F38",
               "frame_index": 38,
-              "src": "assets/media/img/059b5dd88997ce9b4e71-w420.jpg",
-              "src_hi": "assets/media/img/059b5dd88997ce9b4e71-w720.jpg",
+              "src": "assets/media/img/059b5dd88997ce9b4e71-w420.webp",
+              "src_hi": "assets/media/img/059b5dd88997ce9b4e71-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3007,8 +3007,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F0",
               "frame_index": 0,
-              "src": "assets/media/img/bd873acebe29b24e47d3-w420.jpg",
-              "src_hi": "assets/media/img/bd873acebe29b24e47d3-w720.jpg",
+              "src": "assets/media/img/bd873acebe29b24e47d3-w420.webp",
+              "src_hi": "assets/media/img/bd873acebe29b24e47d3-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3018,8 +3018,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F10",
               "frame_index": 10,
-              "src": "assets/media/img/946c1e2cfd85b5413f4b-w420.jpg",
-              "src_hi": "assets/media/img/946c1e2cfd85b5413f4b-w720.jpg",
+              "src": "assets/media/img/946c1e2cfd85b5413f4b-w420.webp",
+              "src_hi": "assets/media/img/946c1e2cfd85b5413f4b-w720.webp",
               "chosen": false,
               "in_bracket": true,
               "is_new": false,
@@ -3029,8 +3029,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F19",
               "frame_index": 19,
-              "src": "assets/media/img/0794a702907a42252ea7-w420.jpg",
-              "src_hi": "assets/media/img/0794a702907a42252ea7-w720.jpg",
+              "src": "assets/media/img/0794a702907a42252ea7-w420.webp",
+              "src_hi": "assets/media/img/0794a702907a42252ea7-w720.webp",
               "chosen": false,
               "in_bracket": true,
               "is_new": false,
@@ -3040,8 +3040,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F29",
               "frame_index": 29,
-              "src": "assets/media/img/c96bc1e4e9b2fb695268-w420.jpg",
-              "src_hi": "assets/media/img/c96bc1e4e9b2fb695268-w720.jpg",
+              "src": "assets/media/img/c96bc1e4e9b2fb695268-w420.webp",
+              "src_hi": "assets/media/img/c96bc1e4e9b2fb695268-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3051,8 +3051,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F38",
               "frame_index": 38,
-              "src": "assets/media/img/f7643e999e7d8892c8fd-w420.jpg",
-              "src_hi": "assets/media/img/f7643e999e7d8892c8fd-w720.jpg",
+              "src": "assets/media/img/f7643e999e7d8892c8fd-w420.webp",
+              "src_hi": "assets/media/img/f7643e999e7d8892c8fd-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3064,8 +3064,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F10",
               "frame_index": 10,
-              "src": "assets/media/img/946c1e2cfd85b5413f4b-w420.jpg",
-              "src_hi": "assets/media/img/946c1e2cfd85b5413f4b-w720.jpg",
+              "src": "assets/media/img/946c1e2cfd85b5413f4b-w420.webp",
+              "src_hi": "assets/media/img/946c1e2cfd85b5413f4b-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3075,8 +3075,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F12",
               "frame_index": 12,
-              "src": "assets/media/img/4b47e8bee6ca5d42edd6-w420.jpg",
-              "src_hi": "assets/media/img/4b47e8bee6ca5d42edd6-w720.jpg",
+              "src": "assets/media/img/4b47e8bee6ca5d42edd6-w420.webp",
+              "src_hi": "assets/media/img/4b47e8bee6ca5d42edd6-w720.webp",
               "chosen": true,
               "in_bracket": false,
               "is_new": true,
@@ -3086,8 +3086,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F15",
               "frame_index": 15,
-              "src": "assets/media/img/0cc6cda4685b1c6d1cd5-w420.jpg",
-              "src_hi": "assets/media/img/0cc6cda4685b1c6d1cd5-w720.jpg",
+              "src": "assets/media/img/0cc6cda4685b1c6d1cd5-w420.webp",
+              "src_hi": "assets/media/img/0cc6cda4685b1c6d1cd5-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": true,
@@ -3097,8 +3097,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F17",
               "frame_index": 17,
-              "src": "assets/media/img/7b5f9f8e48e9e58d2509-w420.jpg",
-              "src_hi": "assets/media/img/7b5f9f8e48e9e58d2509-w720.jpg",
+              "src": "assets/media/img/7b5f9f8e48e9e58d2509-w420.webp",
+              "src_hi": "assets/media/img/7b5f9f8e48e9e58d2509-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": true,
@@ -3108,8 +3108,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F19",
               "frame_index": 19,
-              "src": "assets/media/img/0794a702907a42252ea7-w420.jpg",
-              "src_hi": "assets/media/img/0794a702907a42252ea7-w720.jpg",
+              "src": "assets/media/img/0794a702907a42252ea7-w420.webp",
+              "src_hi": "assets/media/img/0794a702907a42252ea7-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3151,8 +3151,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F0",
               "frame_index": 0,
-              "src": "assets/media/img/4b47e8bee6ca5d42edd6-w420.jpg",
-              "src_hi": "assets/media/img/4b47e8bee6ca5d42edd6-w720.jpg",
+              "src": "assets/media/img/4b47e8bee6ca5d42edd6-w420.webp",
+              "src_hi": "assets/media/img/4b47e8bee6ca5d42edd6-w720.webp",
               "chosen": true,
               "in_bracket": false,
               "is_new": false,
@@ -3162,8 +3162,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F10",
               "frame_index": 10,
-              "src": "assets/media/img/9e0947069ecd51c41a84-w420.jpg",
-              "src_hi": "assets/media/img/9e0947069ecd51c41a84-w720.jpg",
+              "src": "assets/media/img/9e0947069ecd51c41a84-w420.webp",
+              "src_hi": "assets/media/img/9e0947069ecd51c41a84-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3173,8 +3173,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F19",
               "frame_index": 19,
-              "src": "assets/media/img/e0eddfcd70223c79c4d0-w420.jpg",
-              "src_hi": "assets/media/img/e0eddfcd70223c79c4d0-w720.jpg",
+              "src": "assets/media/img/e0eddfcd70223c79c4d0-w420.webp",
+              "src_hi": "assets/media/img/e0eddfcd70223c79c4d0-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3184,8 +3184,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F29",
               "frame_index": 29,
-              "src": "assets/media/img/f47578b9f54fbd23794d-w420.jpg",
-              "src_hi": "assets/media/img/f47578b9f54fbd23794d-w720.jpg",
+              "src": "assets/media/img/f47578b9f54fbd23794d-w420.webp",
+              "src_hi": "assets/media/img/f47578b9f54fbd23794d-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3195,8 +3195,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F38",
               "frame_index": 38,
-              "src": "assets/media/img/2a2b1bbb74c7b4d8bc1e-w420.jpg",
-              "src_hi": "assets/media/img/2a2b1bbb74c7b4d8bc1e-w720.jpg",
+              "src": "assets/media/img/2a2b1bbb74c7b4d8bc1e-w420.webp",
+              "src_hi": "assets/media/img/2a2b1bbb74c7b4d8bc1e-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3239,8 +3239,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F0",
               "frame_index": 0,
-              "src": "assets/media/img/4b47e8bee6ca5d42edd6-w420.jpg",
-              "src_hi": "assets/media/img/4b47e8bee6ca5d42edd6-w720.jpg",
+              "src": "assets/media/img/4b47e8bee6ca5d42edd6-w420.webp",
+              "src_hi": "assets/media/img/4b47e8bee6ca5d42edd6-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3250,8 +3250,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F10",
               "frame_index": 10,
-              "src": "assets/media/img/fada2b7515a3be14713c-w420.jpg",
-              "src_hi": "assets/media/img/fada2b7515a3be14713c-w720.jpg",
+              "src": "assets/media/img/fada2b7515a3be14713c-w420.webp",
+              "src_hi": "assets/media/img/fada2b7515a3be14713c-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3261,8 +3261,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F19",
               "frame_index": 19,
-              "src": "assets/media/img/7ce72548fce9d8540dfd-w420.jpg",
-              "src_hi": "assets/media/img/7ce72548fce9d8540dfd-w720.jpg",
+              "src": "assets/media/img/7ce72548fce9d8540dfd-w420.webp",
+              "src_hi": "assets/media/img/7ce72548fce9d8540dfd-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3272,8 +3272,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F29",
               "frame_index": 29,
-              "src": "assets/media/img/24b02cbec809da0b8cf7-w420.jpg",
-              "src_hi": "assets/media/img/24b02cbec809da0b8cf7-w720.jpg",
+              "src": "assets/media/img/24b02cbec809da0b8cf7-w420.webp",
+              "src_hi": "assets/media/img/24b02cbec809da0b8cf7-w720.webp",
               "chosen": true,
               "in_bracket": false,
               "is_new": false,
@@ -3283,8 +3283,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F38",
               "frame_index": 38,
-              "src": "assets/media/img/4ff39f89ed1d5370bef2-w420.jpg",
-              "src_hi": "assets/media/img/4ff39f89ed1d5370bef2-w720.jpg",
+              "src": "assets/media/img/4ff39f89ed1d5370bef2-w420.webp",
+              "src_hi": "assets/media/img/4ff39f89ed1d5370bef2-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3339,8 +3339,8 @@ window.SIMSHOOT_GALLERY = {
           "done",
           "done"
         ],
-        "before_src": "assets/media/img/8681153f51f9090c9b6c-w720.jpg",
-        "after_src": "assets/media/img/24b02cbec809da0b8cf7-w720.jpg",
+        "before_src": "assets/media/img/8681153f51f9090c9b6c-w720.webp",
+        "after_src": "assets/media/img/24b02cbec809da0b8cf7-w720.webp",
         "final_label": "S3"
       }
     },
@@ -3386,7 +3386,7 @@ window.SIMSHOOT_GALLERY = {
           "label": "S0 (Input)",
           "round": 0,
           "note": "Original portrait",
-          "src": "assets/media/img/8d47990d1a2b5757e58d-w720.jpg"
+          "src": "assets/media/img/8d47990d1a2b5757e58d-w720.webp"
         },
         {
           "index": 1,
@@ -3394,7 +3394,7 @@ window.SIMSHOOT_GALLERY = {
           "label": "S1",
           "round": 1,
           "note": "Head Tilt · F29",
-          "src": "assets/media/img/15ed0865b10eeaa0aee5-w720.jpg"
+          "src": "assets/media/img/15ed0865b10eeaa0aee5-w720.webp"
         },
         {
           "index": 2,
@@ -3402,7 +3402,7 @@ window.SIMSHOOT_GALLERY = {
           "label": "S2",
           "round": 2,
           "note": "Smile · F29",
-          "src": "assets/media/img/264816558291f59f2b73-w720.jpg"
+          "src": "assets/media/img/264816558291f59f2b73-w720.webp"
         },
         {
           "index": 3,
@@ -3410,7 +3410,7 @@ window.SIMSHOOT_GALLERY = {
           "label": "S3 (Final)",
           "round": 3,
           "note": "Reframe · F17",
-          "src": "assets/media/img/dde1b39f7452ec58930b-w720.jpg"
+          "src": "assets/media/img/dde1b39f7452ec58930b-w720.webp"
         }
       ],
       "rounds": [
@@ -3445,8 +3445,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F0",
               "frame_index": 0,
-              "src": "assets/media/img/8d47990d1a2b5757e58d-w420.jpg",
-              "src_hi": "assets/media/img/8d47990d1a2b5757e58d-w720.jpg",
+              "src": "assets/media/img/8d47990d1a2b5757e58d-w420.webp",
+              "src_hi": "assets/media/img/8d47990d1a2b5757e58d-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3456,8 +3456,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F10",
               "frame_index": 10,
-              "src": "assets/media/img/b5d97e91b95c75ed2c84-w420.jpg",
-              "src_hi": "assets/media/img/b5d97e91b95c75ed2c84-w720.jpg",
+              "src": "assets/media/img/b5d97e91b95c75ed2c84-w420.webp",
+              "src_hi": "assets/media/img/b5d97e91b95c75ed2c84-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3467,8 +3467,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F19",
               "frame_index": 19,
-              "src": "assets/media/img/1460520f04c2acfdc8be-w420.jpg",
-              "src_hi": "assets/media/img/1460520f04c2acfdc8be-w720.jpg",
+              "src": "assets/media/img/1460520f04c2acfdc8be-w420.webp",
+              "src_hi": "assets/media/img/1460520f04c2acfdc8be-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3478,8 +3478,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F29",
               "frame_index": 29,
-              "src": "assets/media/img/15ed0865b10eeaa0aee5-w420.jpg",
-              "src_hi": "assets/media/img/15ed0865b10eeaa0aee5-w720.jpg",
+              "src": "assets/media/img/15ed0865b10eeaa0aee5-w420.webp",
+              "src_hi": "assets/media/img/15ed0865b10eeaa0aee5-w720.webp",
               "chosen": true,
               "in_bracket": false,
               "is_new": false,
@@ -3489,8 +3489,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F38",
               "frame_index": 38,
-              "src": "assets/media/img/c31ec525fe15687828a9-w420.jpg",
-              "src_hi": "assets/media/img/c31ec525fe15687828a9-w720.jpg",
+              "src": "assets/media/img/c31ec525fe15687828a9-w420.webp",
+              "src_hi": "assets/media/img/c31ec525fe15687828a9-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3533,8 +3533,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F0",
               "frame_index": 0,
-              "src": "assets/media/img/15ed0865b10eeaa0aee5-w420.jpg",
-              "src_hi": "assets/media/img/15ed0865b10eeaa0aee5-w720.jpg",
+              "src": "assets/media/img/15ed0865b10eeaa0aee5-w420.webp",
+              "src_hi": "assets/media/img/15ed0865b10eeaa0aee5-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3544,8 +3544,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F10",
               "frame_index": 10,
-              "src": "assets/media/img/822134cb4e369885260c-w420.jpg",
-              "src_hi": "assets/media/img/822134cb4e369885260c-w720.jpg",
+              "src": "assets/media/img/822134cb4e369885260c-w420.webp",
+              "src_hi": "assets/media/img/822134cb4e369885260c-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3555,8 +3555,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F19",
               "frame_index": 19,
-              "src": "assets/media/img/947b5d6054a93e698818-w420.jpg",
-              "src_hi": "assets/media/img/947b5d6054a93e698818-w720.jpg",
+              "src": "assets/media/img/947b5d6054a93e698818-w420.webp",
+              "src_hi": "assets/media/img/947b5d6054a93e698818-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3566,8 +3566,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F29",
               "frame_index": 29,
-              "src": "assets/media/img/264816558291f59f2b73-w420.jpg",
-              "src_hi": "assets/media/img/264816558291f59f2b73-w720.jpg",
+              "src": "assets/media/img/264816558291f59f2b73-w420.webp",
+              "src_hi": "assets/media/img/264816558291f59f2b73-w720.webp",
               "chosen": true,
               "in_bracket": false,
               "is_new": false,
@@ -3577,8 +3577,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F38",
               "frame_index": 38,
-              "src": "assets/media/img/cbf3c5f5a9689651026f-w420.jpg",
-              "src_hi": "assets/media/img/cbf3c5f5a9689651026f-w720.jpg",
+              "src": "assets/media/img/cbf3c5f5a9689651026f-w420.webp",
+              "src_hi": "assets/media/img/cbf3c5f5a9689651026f-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3624,8 +3624,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F0",
               "frame_index": 0,
-              "src": "assets/media/img/264816558291f59f2b73-w420.jpg",
-              "src_hi": "assets/media/img/264816558291f59f2b73-w720.jpg",
+              "src": "assets/media/img/264816558291f59f2b73-w420.webp",
+              "src_hi": "assets/media/img/264816558291f59f2b73-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3635,8 +3635,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F10",
               "frame_index": 10,
-              "src": "assets/media/img/5386c0f954ea7ab090c7-w420.jpg",
-              "src_hi": "assets/media/img/5386c0f954ea7ab090c7-w720.jpg",
+              "src": "assets/media/img/5386c0f954ea7ab090c7-w420.webp",
+              "src_hi": "assets/media/img/5386c0f954ea7ab090c7-w720.webp",
               "chosen": false,
               "in_bracket": true,
               "is_new": false,
@@ -3646,8 +3646,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F19",
               "frame_index": 19,
-              "src": "assets/media/img/7e0b2c00054088bf1cd8-w420.jpg",
-              "src_hi": "assets/media/img/7e0b2c00054088bf1cd8-w720.jpg",
+              "src": "assets/media/img/7e0b2c00054088bf1cd8-w420.webp",
+              "src_hi": "assets/media/img/7e0b2c00054088bf1cd8-w720.webp",
               "chosen": false,
               "in_bracket": true,
               "is_new": false,
@@ -3657,8 +3657,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F29",
               "frame_index": 29,
-              "src": "assets/media/img/100efdc9cdac274fb4d9-w420.jpg",
-              "src_hi": "assets/media/img/100efdc9cdac274fb4d9-w720.jpg",
+              "src": "assets/media/img/100efdc9cdac274fb4d9-w420.webp",
+              "src_hi": "assets/media/img/100efdc9cdac274fb4d9-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3668,8 +3668,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F38",
               "frame_index": 38,
-              "src": "assets/media/img/2f3359072710ca400a28-w420.jpg",
-              "src_hi": "assets/media/img/2f3359072710ca400a28-w720.jpg",
+              "src": "assets/media/img/2f3359072710ca400a28-w420.webp",
+              "src_hi": "assets/media/img/2f3359072710ca400a28-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3681,8 +3681,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F10",
               "frame_index": 10,
-              "src": "assets/media/img/5386c0f954ea7ab090c7-w420.jpg",
-              "src_hi": "assets/media/img/5386c0f954ea7ab090c7-w720.jpg",
+              "src": "assets/media/img/5386c0f954ea7ab090c7-w420.webp",
+              "src_hi": "assets/media/img/5386c0f954ea7ab090c7-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3692,8 +3692,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F12",
               "frame_index": 12,
-              "src": "assets/media/img/22e76092d9fd661c13ed-w420.jpg",
-              "src_hi": "assets/media/img/22e76092d9fd661c13ed-w720.jpg",
+              "src": "assets/media/img/22e76092d9fd661c13ed-w420.webp",
+              "src_hi": "assets/media/img/22e76092d9fd661c13ed-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": true,
@@ -3703,8 +3703,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F15",
               "frame_index": 15,
-              "src": "assets/media/img/b2412f4e925e6cb4723e-w420.jpg",
-              "src_hi": "assets/media/img/b2412f4e925e6cb4723e-w720.jpg",
+              "src": "assets/media/img/b2412f4e925e6cb4723e-w420.webp",
+              "src_hi": "assets/media/img/b2412f4e925e6cb4723e-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": true,
@@ -3714,8 +3714,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F17",
               "frame_index": 17,
-              "src": "assets/media/img/dde1b39f7452ec58930b-w420.jpg",
-              "src_hi": "assets/media/img/dde1b39f7452ec58930b-w720.jpg",
+              "src": "assets/media/img/dde1b39f7452ec58930b-w420.webp",
+              "src_hi": "assets/media/img/dde1b39f7452ec58930b-w720.webp",
               "chosen": true,
               "in_bracket": false,
               "is_new": true,
@@ -3725,8 +3725,8 @@ window.SIMSHOOT_GALLERY = {
             {
               "label": "F19",
               "frame_index": 19,
-              "src": "assets/media/img/7e0b2c00054088bf1cd8-w420.jpg",
-              "src_hi": "assets/media/img/7e0b2c00054088bf1cd8-w720.jpg",
+              "src": "assets/media/img/7e0b2c00054088bf1cd8-w420.webp",
+              "src_hi": "assets/media/img/7e0b2c00054088bf1cd8-w720.webp",
               "chosen": false,
               "in_bracket": false,
               "is_new": false,
@@ -3780,8 +3780,8 @@ window.SIMSHOOT_GALLERY = {
           "done",
           "done"
         ],
-        "before_src": "assets/media/img/8d47990d1a2b5757e58d-w720.jpg",
-        "after_src": "assets/media/img/dde1b39f7452ec58930b-w720.jpg",
+        "before_src": "assets/media/img/8d47990d1a2b5757e58d-w720.webp",
+        "after_src": "assets/media/img/dde1b39f7452ec58930b-w720.webp",
         "final_label": "S3"
       }
     }

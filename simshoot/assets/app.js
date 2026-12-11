@@ -6,7 +6,11 @@ function el(tag, cls, text) {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
   if (text !== undefined && text !== null) n.textContent = text;
+  if (tag === 'img') n.decoding = 'async';
   return n;
+}
+function toThumbSrc(src) {
+  return String(src || '').replace(/^(assets\/media\/(?:studio|img))\/([^/?#]+\.webp)/, '$1/th/$2');
 }
 function setCommandText(node, text) {
   const s = String(text || '');
@@ -103,10 +107,11 @@ window.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') { e.preventDefault(); moveLb(1); }
 });
 
+window.openLightbox = openLightbox;
 const wfZoomBtn = document.querySelector('#btn-workflow-zoom');
 if (wfZoomBtn) {
   wfZoomBtn.addEventListener('click', () => openLightbox([{
-    src: 'assets/media/simshoot-workflow.png?v=2',
+    src: 'assets/media/simshoot-workflow.webp?v=20261211p1',
     title: 'SimShoot Closed-Loop Workflow',
     caption: 'Planner proposes one DSL action -> Action Simulator (H3 + Action LoRA) generates a 39-frame transition -> Coarse-to-Fine Selector chooses the optimal stopping extent and feeds the result back to the Planner.',
   }], 0));
@@ -172,7 +177,7 @@ function initLoraSection() {
     hOurs.append(el('strong', '', 'SimShoot (H3 + Action LoRA)'));
     const bOurs = el('div', 'media-card-body');
     const vOurs = el('video');
-    vOurs.src = c.lora_video; vOurs.loop = true; vOurs.muted = true; vOurs.playsInline = true; vOurs.preload = 'auto';
+    vOurs.src = c.lora_video; vOurs.loop = true; vOurs.muted = true; vOurs.playsInline = true; vOurs.preload = 'metadata';
     vOurs.title = 'Click to play or pause both rollouts';
     bOurs.append(vOurs);
     pOurs.append(hOurs, bOurs, el('div', 'media-card-foot', c.lora_note));
@@ -182,7 +187,7 @@ function initLoraSection() {
     hVan.append(el('strong', '', 'Native H3 (w/o LoRA)'));
     const bVan = el('div', 'media-card-body');
     const vVan = el('video');
-    vVan.src = c.vanilla_video; vVan.loop = true; vVan.muted = true; vVan.playsInline = true; vVan.preload = 'auto';
+    vVan.src = c.vanilla_video; vVan.loop = true; vVan.muted = true; vVan.playsInline = true; vVan.preload = 'metadata';
     vVan.title = 'Click to play or pause both rollouts';
     bVan.append(vVan);
     pVan.append(hVan, bVan, el('div', 'media-card-foot', c.vanilla_note));
@@ -1914,7 +1919,7 @@ function mountRunsStudio({
           cell.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } });
 
           const thumb = el('div', 'run-film-thumb');
-          const im = el('img'); im.src = f.src; im.alt = f.label; im.loading = 'lazy';
+          const im = el('img'); im.src = window.innerWidth <= 900 ? toThumbSrc(f.src) : f.src; im.alt = f.label; im.loading = 'lazy';
           const lblText = f.is_new ? `+${f.label}` : f.label;
           thumb.append(im, el('span', 'run-film-lbl' + (f.is_new ? ' is-new' : ''), lblText));
           if (f.chosen) {
@@ -2442,10 +2447,82 @@ function initRunsSection() {
   });
 }
 
-/* ---------- Boot ---------- */
-initLoraSection();
-initB2Section();
-initB3Section();
-initB4ASection();
-initB4BSection();
-initRunsSection();
+/* ---------- Deferred & Viewport-Driven Section Boot ---------- */
+const ACADEMIC_SECTIONS = [
+  { key: 'runs', targetId: 'sec-runs', aliases: ['#sec-runs'], fn: initRunsSection, mounted: false },
+  { key: 'lora', targetId: 'sec-lora-eval', aliases: ['#sec-lora', '#sec-dataset', '#sec-lora-eval'], fn: initLoraSection, mounted: false },
+  { key: 'b2', targetId: 'sec-selector', aliases: ['#sec-selector'], fn: initB2Section, mounted: false },
+  { key: 'b3', targetId: 'sec-replan', aliases: ['#sec-replan'], fn: initB3Section, mounted: false },
+  { key: 'b4a', targetId: 'sec-executor-mono', aliases: ['#sec-executor', '#sec-executor-mono'], fn: initB4ASection, mounted: false },
+  { key: 'b4b', targetId: 'sec-executor-drift', aliases: ['#sec-executor', '#sec-executor-drift'], fn: initB4BSection, mounted: false },
+];
+
+function mountAcademicSection(keyOrHash) {
+  if (!keyOrHash) return;
+  for (const s of ACADEMIC_SECTIONS) {
+    if (!s.mounted && (s.key === keyOrHash || s.aliases.includes(keyOrHash))) {
+      s.mounted = true;
+      s.fn();
+    }
+  }
+}
+
+let academicLazyActivated = false;
+function activateAcademicPageLazyMount(targetHash = '') {
+  // Hydrate deferred static figures & video poster inside #academic-page-root
+  document.querySelectorAll('img[data-paper-src]').forEach(img => {
+    if (!img.getAttribute('src')) {
+      img.src = img.dataset.paperSrc;
+    }
+    img.removeAttribute('data-paper-src');
+  });
+  const methodVid = document.getElementById('method-video');
+  if (methodVid && methodVid.dataset.paperPoster) {
+    methodVid.poster = methodVid.dataset.paperPoster;
+    methodVid.removeAttribute('data-paper-poster');
+  }
+
+  if (targetHash) mountAcademicSection(targetHash);
+  if (academicLazyActivated) return;
+  academicLazyActivated = true;
+
+  function checkSectionsNearViewport() {
+    const limitY = window.innerHeight + 1100;
+    for (const s of ACADEMIC_SECTIONS) {
+      if (s.mounted) continue;
+      const node = document.getElementById(s.targetId);
+      if (!node) {
+        s.mounted = true;
+        s.fn();
+        continue;
+      }
+      const r = node.getBoundingClientRect();
+      if (r.top <= limitY) {
+        s.mounted = true;
+        s.fn();
+      }
+    }
+    if (ACADEMIC_SECTIONS.every(s => s.mounted)) {
+      window.removeEventListener('scroll', checkSectionsNearViewport);
+      window.removeEventListener('resize', checkSectionsNearViewport);
+    }
+  }
+
+  window.addEventListener('scroll', checkSectionsNearViewport, { passive: true });
+  window.addEventListener('resize', checkSectionsNearViewport, { passive: true });
+  requestAnimationFrame(checkSectionsNearViewport);
+
+  document.querySelectorAll('#sticky-links a').forEach(a => {
+    a.addEventListener('click', () => {
+      const h = a.getAttribute('href') || '';
+      if (h) mountAcademicSection(h);
+    });
+  });
+}
+
+window.mountAcademicSection = mountAcademicSection;
+window.activateAcademicPageLazyMount = activateAcademicPageLazyMount;
+
+if (!document.documentElement.classList.contains('in-studio-cover')) {
+  activateAcademicPageLazyMount(window.location.hash);
+}

@@ -96,7 +96,12 @@
     const n = document.createElement(tag);
     if (cls) n.className = cls;
     if (text !== undefined && text !== null) n.textContent = text;
+    if (tag === 'img') n.decoding = 'async';
     return n;
+  }
+
+  function toThumbSrc(src) {
+    return String(src || '').replace(/^(assets\/media\/(?:studio|img))\/([^/?#]+\.webp)/, '$1/th/$2');
   }
 
   function setDslTokens(node, text) {
@@ -132,9 +137,60 @@
   const coarsePointer = window.matchMedia('(pointer: coarse)');
   const isMobileSplit = () => window.innerWidth <= 900;
 
+  let mobileVidLoadTimer = 0;
+  let coverPrefetchScheduled = false;
+  function scheduleIdleCoverPrefetch() {
+    if (coverPrefetchScheduled) return;
+    coverPrefetchScheduled = true;
+    const prefetched = new Set();
+    const queue = [];
+    ZONES.forEach(z => {
+      const run = z && z.run;
+      if (!run) return;
+      const urls = [];
+      const st0 = (run.states || [])[0];
+      if (st0 && st0.src) urls.push(st0.src);
+      (run.states || []).forEach(st => {
+        if (st && st.src) urls.push(toThumbSrc(st.src));
+      });
+      const r1 = (run.rounds || []).find(r => !r.is_stop);
+      if (r1) {
+        (r1.coarse_frames || []).forEach(f => {
+          if (f && f.src) urls.push(toThumbSrc(f.src));
+        });
+      }
+      queue.push(urls);
+    });
+
+    let qi = 0;
+    function step() {
+      if (!document.body.classList.contains('in-studio-cover') || qi >= queue.length) return;
+      for (const u of queue[qi++]) {
+        if (!u || prefetched.has(u)) continue;
+        prefetched.add(u);
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = u;
+      }
+      if (qi < queue.length) setTimeout(step, 130);
+    }
+    setTimeout(() => {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(() => step(), { timeout: 900 });
+      } else {
+        step();
+      }
+    }, 650);
+  }
+
   // Reveal 3D camera frustums & scene pins smoothly once the cover image paints (prevents floating wireframes on slow networks)
   const artImgEl = artboardEl.querySelector('.world-art-img');
-  const markArtReady = () => artboardEl.classList.add('is-art-ready');
+  const markArtReady = () => {
+    artboardEl.classList.add('is-art-ready');
+    if (document.documentElement.classList.contains('in-studio-cover')) {
+      scheduleIdleCoverPrefetch();
+    }
+  };
   if (artImgEl) {
     if (artImgEl.complete && artImgEl.naturalWidth > 0) {
       markArtReady();
@@ -179,6 +235,13 @@
     coverEl.setAttribute('inert', '');
     document.documentElement.classList.remove('in-studio-cover');
     document.body.classList.remove('in-studio-cover');
+
+    if (typeof window.activateAcademicPageLazyMount === 'function') {
+      window.activateAcademicPageLazyMount(targetHash);
+    }
+    if (selectRunCaseId && typeof window.mountAcademicSection === 'function') {
+      window.mountAcademicSection('runs');
+    }
 
     // Trigger resize so existing academic walkthrough pill indicators measure cleanly
     requestAnimationFrame(() => {
@@ -651,7 +714,7 @@
       const cell = h('div', 'wpc-film-cell' + (f.in_bracket && !useFine ? ' is-bracket-edge' : ''));
       const thumb = h('div', 'wpc-film-thumb');
       const im = h('img');
-      im.src = f.src;
+      im.src = toThumbSrc(f.src);
       im.alt = f.label;
       const lblTxt = (f.chosen && rd.accepted) ? `${f.label}★` : (f.is_new ? `+${f.label}` : f.label);
       const lbl = h('span', 'wpc-f-lbl', lblTxt);
@@ -818,13 +881,22 @@
       wpcStill.src = stIn.src;
       wpcStill.classList.add('visible');
     }
+    clearTimeout(mobileVidLoadTimer);
     if (rd.video) {
-      if (wpcVideo.getAttribute('data-src') !== rd.video) {
-        wpcVideo.setAttribute('data-src', rd.video);
-        wpcVideo.src = rd.video;
-        wpcVideo.load();
+      const loadRoundVideo = () => {
+        if (wpcVideo.getAttribute('data-src') !== rd.video) {
+          wpcVideo.setAttribute('data-src', rd.video);
+          wpcVideo.src = rd.video;
+          wpcVideo.load();
+        } else {
+          try { wpcVideo.pause(); wpcVideo.currentTime = 0; } catch (_) {}
+        }
+      };
+      if (isMobileSplit()) {
+        // Let crisp WebP portrait & 5 filmstrip thumbnails paint uncontested first
+        mobileVidLoadTimer = setTimeout(loadRoundVideo, 85);
       } else {
-        try { wpcVideo.pause(); wpcVideo.currentTime = 0; } catch (_) {}
+        loadRoundVideo();
       }
     }
 
@@ -1115,7 +1187,7 @@
       const item = h('button', 'wpc-evo-item' + (si === 0 ? ' is-unlocked is-current' : ''));
       item.type = 'button';
       const im = h('img');
-      im.src = st.src;
+      im.src = toThumbSrc(st.src);
       im.alt = st.short_label;
       const txt = h('div', 'wpc-evo-txt');
       const shortNote = si === 0 ? 'Input' : String(st.note || st.label || '').split('·')[0].trim();

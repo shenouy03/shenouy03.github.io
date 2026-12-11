@@ -23,30 +23,30 @@
     rel="preload"
     as="image"
     type="image/webp"
-    href="assets/media/cover-world-25d-4k.webp?v=20261211m3"
-    media="(min-width: 761px)">
+    href="assets/media/cover-world-25d-4k.webp?v=20261211p1"
+    media="(min-width: 901px)">
   <link
     rel="preload"
     as="image"
     type="image/webp"
-    href="assets/media/cover-world-25d-mobile.webp?v=20261211m3"
-    media="(max-width: 760px)">
-  <link rel="stylesheet" href="assets/katex/katex.min.css?v=20261211m3">
-  <link rel="stylesheet" href="assets/style.css?v=20261211m3">
-  <link rel="stylesheet" href="assets/project.css?v=20261211m3">
-  <link rel="stylesheet" href="assets/studio.css?v=20261211m3">
+    href="assets/media/cover-world-25d-mobile.webp?v=20261211p1"
+    media="(max-width: 900px)">
+  <link rel="stylesheet" href="assets/katex/katex.min.css?v=20261211p1">
+  <link rel="stylesheet" href="assets/style.css?v=20261211p1">
+  <link rel="stylesheet" href="assets/project.css?v=20261211p1">
+  <link rel="stylesheet" href="assets/studio.css?v=20261211p1">
   <script>
     if (!/^#(top|paper|sec-)/.test(window.location.hash)) {
       document.documentElement.classList.add('in-studio-cover');
     }
   </script>
-  <script src="assets/katex/katex.min.js?v=20261211m3" defer></script>
-  <script src="assets/katex/auto-render.min.js?v=20261211m3" defer></script>
-  <script src="assets/data.js?v=20261211m3" defer></script>
-  <script src="assets/app.js?v=20261211m3" defer></script>
-  <script src="assets/project.js?v=20261211m3" defer></script>
-  <script src="assets/studio-data.js?v=20261211m3" defer></script>
-  <script src="assets/studio.js?v=20261211m3" defer></script>
+  <script src="assets/katex/katex.min.js?v=20261211p1" defer></script>
+  <script src="assets/katex/auto-render.min.js?v=20261211p1" defer></script>
+  <script src="assets/data.js?v=20261211p1" defer></script>
+  <script src="assets/app.js?v=20261211p1" defer></script>
+  <script src="assets/project.js?v=20261211p1" defer></script>
+  <script src="assets/studio-data.js?v=20261211p1" defer></script>
+  <script src="assets/studio.js?v=20261211p1" defer></script>
 </head>
 <body>
   <script>
@@ -63,16 +63,16 @@
       <div class="world-artboard" id="world-artboard">
         <picture>
           <source
-            media="(min-width: 761px)"
+            media="(max-width: 900px)"
             type="image/webp"
-            srcset="assets/media/cover-world-25d-4k.webp?v=20261211m3">
+            srcset="assets/media/cover-world-25d-mobile.webp?v=20261211p1">
           <source
+            media="(min-width: 901px)"
             type="image/webp"
-            srcset="assets/media/cover-world-25d-mobile.webp?v=20261211m3 1280w, assets/media/cover-world-25d.webp?v=20261211m3 1920w, assets/media/cover-world-25d@2x.webp?v=20261211m3 2688w"
-            sizes="100vw">
+            srcset="assets/media/cover-world-25d-4k.webp?v=20261211p1">
           <img
             class="world-art-img"
-            src="assets/media/cover-world-25d.jpg?v=20261211m3"
+            src="assets/media/cover-world-25d-mobile.webp?v=20261211p1"
             width="3840"
             height="2160"
             alt="SimShoot interactive cover connecting 8 real AesReShot-Eval portrait shoots"
@@ -97,7 +97,7 @@
       <!-- Upper-Center Minimalist Brand & Entry Card -->
       <div class="hud-brand">
         <div class="hud-brand-top">
-          <img class="hud-logo" src="assets/media/simshoot-logo.svg?v=20261211m3" alt="SimShoot">
+          <img class="hud-logo" src="assets/media/simshoot-logo.svg?v=20261211p1" alt="SimShoot" decoding="async">
         </div>
         <h2 class="hud-title">Edit the <span>Shoot</span>, Not the Shot</h2>
         <p class="hud-sub">Aesthetic Portrait Reshooting with Video Action Simulators</p>
@@ -208,7 +208,7 @@
     <div class="sticky-nav-inner">
       <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
         <a class="sticky-brand" href="#top" aria-label="SimShoot home">
-          <img src="assets/media/simshoot-logo.svg?v=20261211m3" alt="SimShoot">
+          <img src="assets/media/simshoot-logo.svg?v=20261211p1" alt="SimShoot" decoding="async">
         </a>
         <button type="button" class="nav-studio-btn" id="btn-return-studio" title="Return to Cover">
           <span class="nav-studio-dot" aria-hidden="true"></span>
@@ -232,7 +232,7 @@
   <header class="hero-header project-hero" id="top">
     <div class="container">
       <div class="hero-brand">
-        <img src="assets/media/simshoot-logo.svg?v=20261211m3" alt="SimShoot" class="hero-logo">
+        <img src="assets/media/simshoot-logo.svg?v=20261211p1" alt="SimShoot" class="hero-logo" decoding="async">
       </div>
       <h1 class="publication-title">
         Edit the Shoot, Not the Shot:<br>
@@ -290,7 +290,7 @@
   <section class="section-band light" id="sec-video">
     <div class="container narrow">
       <div class="video-frame">
-        <video id="method-video" controls playsinline preload="metadata" poster="assets/media/demo-poster.jpg?v=20261211v4">
+        <video id="method-video" controls playsinline preload="none" data-paper-poster="assets/media/demo-poster.webp?v=20261211p1">
           <source src="assets/media/simshoot-demonstration.mp4?v=20261211v4" type="video/mp4">
         </video>
       </div>
@@ -340,7 +340,7 @@
       <!-- Workflow Figure -->
       <figure class="workflow-figure">
         <button type="button" class="zoom-btn" id="btn-workflow-zoom" aria-label="Zoom SimShoot workflow figure">
-          <img src="assets/media/simshoot-workflow.png?v=2" alt="SimShoot closed-loop workflow diagram showing Planner, Action Simulator with LoRA training, and Coarse-to-Fine Selector">
+          <img data-paper-src="assets/media/simshoot-workflow.webp?v=20261211p1" loading="lazy" decoding="async" alt="SimShoot closed-loop workflow diagram showing Planner, Action Simulator with LoRA training, and Coarse-to-Fine Selector">
         </button>
         <figcaption class="workflow-caption">
           <strong>SimShoot Closed-Loop Workflow.</strong>
@@ -455,7 +455,7 @@
 
       <figure class="workflow-figure">
         <button type="button" class="zoom-btn" id="btn-dataset-zoom" aria-label="Zoom SimShoot dataset construction figure">
-          <img src="assets/media/simshoot-dataset.png" alt="Dataset construction overview showing BlenderSynth camera trajectories, RealSynth endpoint-conditioned generation, direct linear-light relighting synthesis, and progress-aware sampling">
+          <img data-paper-src="assets/media/simshoot-dataset.webp?v=20261211p1" loading="lazy" decoding="async" alt="Dataset construction overview showing BlenderSynth camera trajectories, RealSynth endpoint-conditioned generation, direct linear-light relighting synthesis, and progress-aware sampling">
         </button>
         <figcaption class="workflow-caption">
           <strong>Dataset Construction Overview.</strong>

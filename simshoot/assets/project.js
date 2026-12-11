@@ -79,7 +79,7 @@
         window.openLightbox(
           [
             {
-              src: 'assets/media/simshoot-dataset.png',
+              src: 'assets/media/simshoot-dataset.webp?v=20261211p1',
               title: 'Dataset Construction Overview',
               caption:
                 '(a) BlenderSynth renders 3D camera trajectories, (b) RealSynth generates transitions from verified endpoint pairs, (c) Lighting blends verified relit pairs in linear-light RGB, and (d) Progress-aware sampling yields uniform 39-frame visual progression.',
