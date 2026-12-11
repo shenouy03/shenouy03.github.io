@@ -390,12 +390,158 @@
     });
   }
 
+  /* ---------- 6. Minimalist Idle Visitor Tracker (Vercount + Busuanzi Fallback) ---------- */
+  function initVisitorTracker() {
+    const box = document.getElementById('footer-tracker');
+    const pvEl = document.getElementById('vercount_value_page_pv');
+    const uvEl = document.getElementById('vercount_value_site_uv');
+    if (!box || !pvEl || !uvEl) return;
+
+    const CANONICAL_URL = 'https://shenouy03.github.io/simshoot/';
+    const CACHE_KEY = 'simshoot_visit_stats_v1';
+    const UV_KEY = 'vercount_uv_shenouy03_github_io';
+    const fmt = new Intl.NumberFormat('en-US');
+
+    function showCounts(rawPv, rawUv) {
+      const pv = Math.max(1, Number(rawPv) || 0);
+      const uv = Math.max(1, Math.min(pv, Number(rawUv) || 1));
+      pvEl.textContent = fmt.format(pv);
+      uvEl.textContent = fmt.format(uv);
+      box.hidden = false;
+      requestAnimationFrame(() => box.classList.add('is-ready'));
+    }
+
+    function readCache() {
+      try {
+        const s = localStorage.getItem(CACHE_KEY);
+        return s ? JSON.parse(s) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeCache(pv, uv) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ pv, uv }));
+      } catch (_) {}
+    }
+
+    function checkAndMarkNewUv() {
+      try {
+        const hasCookie = document.cookie.split('; ').some(c => c.startsWith(`${UV_KEY}=`));
+        const hasLs = localStorage.getItem(UV_KEY) === '1';
+        if (hasCookie || hasLs) return false;
+        document.cookie = `${UV_KEY}=1; path=/; max-age=31536000; samesite=lax`;
+        localStorage.setItem(UV_KEY, '1');
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function fallbackBusuanzi() {
+      return new Promise(resolve => {
+        const cbName = 'BusuanziCallback_' + Math.floor(Math.random() * 1e10);
+        const script = document.createElement('script');
+        let settled = false;
+        const done = val => {
+          if (settled) return;
+          settled = true;
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          script.remove();
+          resolve(val);
+        };
+        const timer = setTimeout(() => done(null), 4500);
+        window[cbName] = data => {
+          clearTimeout(timer);
+          if (data && (data.page_pv || data.site_pv)) {
+            done({
+              pv: Number(data.page_pv || data.site_pv || 0),
+              uv: Number(data.site_uv || 1),
+            });
+          } else {
+            done(null);
+          }
+        };
+        script.async = true;
+        script.referrerPolicy = 'no-referrer-when-downgrade';
+        script.src = `https://busuanzi.ibruce.info/busuanzi?jsonpCallback=${cbName}`;
+        script.onerror = () => { clearTimeout(timer); done(null); };
+        document.head.append(script);
+      });
+    }
+
+    async function fetchStats() {
+      const isProd = window.location.hostname === 'shenouy03.github.io';
+      const isLocalPreview = !isProd && new URLSearchParams(window.location.search).get('preview_tracker') === '1';
+      if (isLocalPreview) {
+        showCounts(128, 64);
+        return;
+      }
+      if (!isProd) return;
+
+      const isNewUv = checkAndMarkNewUv();
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 4500);
+      try {
+        const res = await fetch('https://events.vercount.one/api/v2/log', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: CANONICAL_URL, isNewUv }),
+          signal: ctrl.signal,
+        });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const d = (json && json.data) ? json.data : json;
+        const pv = Number(d?.page_pv ?? d?.site_pv ?? 0);
+        const uv = Number(d?.site_uv ?? 0);
+        if (pv > 0) {
+          writeCache(pv, uv);
+          showCounts(pv, uv);
+          return;
+        }
+      } catch (_) {
+        clearTimeout(timer);
+      }
+
+      const bsz = await fallbackBusuanzi();
+      if (bsz && bsz.pv > 0) {
+        writeCache(bsz.pv, bsz.uv);
+        showCounts(bsz.pv, bsz.uv);
+        return;
+      }
+
+      const cached = readCache();
+      if (cached && cached.pv > 0) {
+        showCounts(cached.pv, cached.uv);
+      }
+    }
+
+    const scheduleFetch = () => {
+      setTimeout(() => {
+        if ('requestIdleCallback' in window) {
+          window.requestIdleCallback(() => fetchStats(), { timeout: 2000 });
+        } else {
+          fetchStats();
+        }
+      }, 500);
+    };
+
+    if (document.readyState === 'complete') {
+      scheduleFetch();
+    } else {
+      window.addEventListener('load', scheduleFetch, { once: true });
+    }
+  }
+
   function boot() {
     renderTex(document.body);
     initStickyNav();
     initDatasetZoom();
     initResultsSection();
     initBibtexCopy();
+    initVisitorTracker();
   }
 
   if (document.readyState === 'loading') {

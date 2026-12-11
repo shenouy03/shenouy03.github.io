@@ -682,6 +682,69 @@ section[id],
   white-space: pre;
 }
 
+/* ---------- Footer Visitor Tracker Pill ---------- */
+.footer-tracker-wrap {
+  margin-top: 13px;
+  display: flex;
+  justify-content: center;
+}
+.footer-tracker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #e2e7ef;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035);
+  font-size: 0.79rem;
+  line-height: 1.25;
+  color: #5a6475;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+.footer-tracker[hidden] {
+  display: none !important;
+}
+.footer-tracker.is-ready {
+  opacity: 1;
+  transform: translateY(0);
+}
+.footer-tracker .ft-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.footer-tracker .ft-icon {
+  width: 13.5px;
+  height: 13.5px;
+  flex-shrink: 0;
+}
+.footer-tracker .ft-views {
+  color: var(--brand-cobalt);
+}
+.footer-tracker .ft-uv {
+  color: var(--brand-emerald);
+}
+.footer-tracker .ft-num {
+  color: #1e2430;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.footer-tracker .ft-lbl {
+  color: #657082;
+  font-weight: 500;
+}
+.footer-tracker .ft-sep {
+  width: 1px;
+  height: 12px;
+  background: #dfe5ee;
+  flex-shrink: 0;
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1000px) {
   .human-grid { grid-template-columns: 1fr; }
