@@ -2487,7 +2487,8 @@ function activateAcademicPageLazyMount(targetHash = '') {
   academicLazyActivated = true;
 
   function checkSectionsNearViewport() {
-    const limitY = window.innerHeight + 1100;
+    const topFloor = -700;
+    const bottomCeil = window.innerHeight + 1100;
     for (const s of ACADEMIC_SECTIONS) {
       if (s.mounted) continue;
       const node = document.getElementById(s.targetId);
@@ -2497,7 +2498,7 @@ function activateAcademicPageLazyMount(targetHash = '') {
         continue;
       }
       const r = node.getBoundingClientRect();
-      if (r.top <= limitY) {
+      if (r.bottom >= topFloor && r.top <= bottomCeil) {
         s.mounted = true;
         s.fn();
       }
