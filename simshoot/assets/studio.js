@@ -140,8 +140,6 @@
       markArtReady();
     } else {
       artImgEl.addEventListener('load', markArtReady, { once: true });
-      artImgEl.addEventListener('error', markArtReady, { once: true });
-      setTimeout(markArtReady, 1800);
     }
   } else {
     markArtReady();
