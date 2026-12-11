@@ -1137,7 +1137,7 @@
       track: 'open_ended',
       accent: '#0a7c63',
       rig_kind: 'zoom',
-      pin_top: -7,
+      pin_top: -9,
       subj_x: 79.0,
       subj_y: 35.8,
       box_w: 9.6,

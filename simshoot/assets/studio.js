@@ -130,6 +130,22 @@
   let previewManualScrub = false;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const coarsePointer = window.matchMedia('(pointer: coarse)');
+  const isMobileSplit = () => window.innerWidth <= 900;
+
+  // Reveal 3D camera frustums & scene pins smoothly once the cover image paints (prevents floating wireframes on slow networks)
+  const artImgEl = artboardEl.querySelector('.world-art-img');
+  const markArtReady = () => artboardEl.classList.add('is-art-ready');
+  if (artImgEl) {
+    if (artImgEl.complete && artImgEl.naturalWidth > 0) {
+      markArtReady();
+    } else {
+      artImgEl.addEventListener('load', markArtReady, { once: true });
+      artImgEl.addEventListener('error', markArtReady, { once: true });
+      setTimeout(markArtReady, 1800);
+    }
+  } else {
+    markArtReady();
+  }
 
   /* ==========================================================================
      1. VIEW MODE SWITCHING (COVER MODE <-> ACADEMIC PROJECT PAGE)
@@ -152,6 +168,9 @@
       history.pushState(null, '', window.location.pathname + window.location.search);
     }
     centerViewportIfOverflow();
+    if (isMobileSplit() && hoveredIdx < 0) {
+      activateHoverZone(1);
+    }
   }
 
   function enterPaperMode({ targetHash = '', pushHistory = true, selectRunCaseId = '' } = {}) {
@@ -475,10 +494,14 @@
         if (e.pointerType === 'touch') return;
         scheduleClearHover();
       });
-      btn.addEventListener('focus', () => activateHoverZone(idx));
+      btn.addEventListener('focus', () => {
+        if (!coarsePointer.matches && !isMobileSplit() && btn.matches(':focus-visible')) {
+          activateHoverZone(idx);
+        }
+      });
       btn.addEventListener('blur', () => scheduleClearHover());
       btn.addEventListener('click', e => {
-        if (coarsePointer.matches && hoveredIdx !== idx) {
+        if ((coarsePointer.matches || isMobileSplit()) && hoveredIdx !== idx) {
           e.preventDefault();
           activateHoverZone(idx);
           return;
@@ -489,9 +512,8 @@
       nodesEl.append(btn);
       nodeEls.push(btn);
 
-      // Bottom Dock Pill
-      const states = z.run?.states || [];
-      const finalThumb = states.length ? states[states.length - 1].src : '';
+      // Bottom Dock Pill (uses 2 KB micro-thumbnail for instant mobile paint)
+      const finalThumb = `assets/media/studio/dock_${z.num}.webp`;
       const dBtn = h('button', 'dock-item');
       dBtn.type = 'button';
       dBtn.style.setProperty('--dock-accent', z.accent);
@@ -499,7 +521,7 @@
         const im = h('img', 'dock-thumb');
         im.src = finalThumb;
         im.alt = '';
-        im.loading = 'lazy';
+        im.decoding = 'async';
         dBtn.append(im);
       }
       dBtn.append(
@@ -507,13 +529,13 @@
         h('span', 'dock-label-txt', z.dock_label || z.zone_title)
       );
       dBtn.addEventListener('pointerenter', e => {
-        if (e.pointerType !== 'touch') activateHoverZone(idx);
+        if (e.pointerType !== 'touch' && !isMobileSplit()) activateHoverZone(idx);
       });
       dBtn.addEventListener('pointerleave', e => {
-        if (e.pointerType !== 'touch') scheduleClearHover();
+        if (e.pointerType !== 'touch' && !isMobileSplit()) scheduleClearHover();
       });
       dBtn.addEventListener('click', () => {
-        if (coarsePointer.matches && hoveredIdx !== idx) {
+        if ((coarsePointer.matches || isMobileSplit()) && hoveredIdx !== idx) {
           activateHoverZone(idx);
           return;
         }
@@ -1166,6 +1188,11 @@
       if (i !== idx) delete g.dataset.liveAdapter;
     });
     dockEls.forEach((d, i) => d.classList.toggle('is-active', i === idx));
+    if (isMobileSplit() && dockEl && dockEls[idx]) {
+      const dEl = dockEls[idx];
+      const targetLeft = dEl.offsetLeft - (dockEl.clientWidth - dEl.offsetWidth) * 0.5;
+      dockEl.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    }
 
     previewCardEl.dataset.side = 'right';
     previewCardEl.style.borderColor = `${z.accent}88`;
@@ -1242,6 +1269,7 @@
   }
 
   function scheduleClearHover() {
+    if (isMobileSplit()) return;
     clearTimeout(hoverCloseTimer);
     hoverCloseTimer = setTimeout(() => {
       if (isPointerInsideHoverSafeZone()) {
@@ -1321,7 +1349,7 @@
   }
 
   coverEl.addEventListener('pointermove', e => {
-    if (reducedMotion.matches || coarsePointer.matches || modalEl.open) return;
+    if (isMobileSplit() || reducedMotion.matches || coarsePointer.matches || modalEl.open) return;
     const nx = (e.clientX / Math.max(1, window.innerWidth)) - 0.5;
     const ny = (e.clientY / Math.max(1, window.innerHeight)) - 0.5;
     parallaxTargetX = -nx * 16;
@@ -1332,7 +1360,7 @@
   // Drag-to-pan on narrow screens where world-viewport overflows horizontally
   let panDrag = null;
   viewportEl?.addEventListener('pointerdown', e => {
-    if (e.target.closest('button, a, .world-preview-card')) return;
+    if (isMobileSplit() || e.target.closest('button, a, .world-preview-card')) return;
     if (coarsePointer.matches && hoveredIdx >= 0) clearHoverPreview();
     panDrag = { x: e.clientX, scrollLeft: viewportEl.scrollLeft };
   });
@@ -1346,6 +1374,16 @@
     if (hoveredIdx >= 0) updateLeaderLine();
   }, { passive: true });
   window.addEventListener('resize', () => {
+    if (isMobileSplit()) {
+      parallaxTargetX = 0;
+      parallaxTargetY = 0;
+      hoverPanTargetX = 0;
+      artboardEl.style.transform = '';
+      if (document.body.classList.contains('in-studio-cover') && hoveredIdx < 0) {
+        activateHoverZone(1);
+      }
+      return;
+    }
     if (hoveredIdx >= 0) {
       updateHoverPanTarget(hoveredIdx);
       if (!parallaxRaf) parallaxRaf = requestAnimationFrame(tickParallax);
@@ -1433,6 +1471,13 @@
         code: `${ZONES[i].num} · ${r.case_id}`,
         title: ZONES[i].dock_label || ZONES[i].zone_title,
       }),
+    });
+    requestAnimationFrame(() => {
+      const activeTab = modalTabsEl.children[modalZoneIdx];
+      if (activeTab && modalTabsEl.scrollWidth > modalTabsEl.clientWidth) {
+        const left = activeTab.offsetLeft - (modalTabsEl.clientWidth - activeTab.offsetWidth) * 0.5;
+        modalTabsEl.scrollTo({ left: Math.max(0, left), behavior: 'auto' });
+      }
     });
   }
 

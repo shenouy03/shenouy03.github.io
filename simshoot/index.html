@@ -23,12 +23,18 @@
     rel="preload"
     as="image"
     type="image/webp"
-    href="assets/media/cover-world-25d-4k.webp?v=20261211"
+    href="assets/media/cover-world-25d-4k.webp?v=20261211m2"
     media="(min-width: 761px)">
+  <link
+    rel="preload"
+    as="image"
+    type="image/webp"
+    href="assets/media/cover-world-25d-mobile.webp?v=20261211m2"
+    media="(max-width: 760px)">
   <link rel="stylesheet" href="assets/katex/katex.min.css?v=5">
   <link rel="stylesheet" href="assets/style.css?v=5">
   <link rel="stylesheet" href="assets/project.css?v=8">
-  <link rel="stylesheet" href="assets/studio.css?v=20261211">
+  <link rel="stylesheet" href="assets/studio.css?v=20261211m2">
   <script>
     if (!/^#(top|paper|sec-)/.test(window.location.hash)) {
       document.documentElement.classList.add('in-studio-cover');
@@ -37,10 +43,10 @@
   <script src="assets/katex/katex.min.js?v=5" defer></script>
   <script src="assets/katex/auto-render.min.js?v=5" defer></script>
   <script src="assets/data.js?v=10" defer></script>
-  <script src="assets/app.js?v=20261211" defer></script>
+  <script src="assets/app.js?v=20261211m2" defer></script>
   <script src="assets/project.js?v=10" defer></script>
-  <script src="assets/studio-data.js?v=20261211" defer></script>
-  <script src="assets/studio.js?v=20261211" defer></script>
+  <script src="assets/studio-data.js?v=20261211m2" defer></script>
+  <script src="assets/studio.js?v=20261211m2" defer></script>
 </head>
 <body>
   <script>
@@ -59,14 +65,14 @@
           <source
             media="(min-width: 761px)"
             type="image/webp"
-            srcset="assets/media/cover-world-25d-4k.webp?v=20261211">
+            srcset="assets/media/cover-world-25d-4k.webp?v=20261211m2">
           <source
             type="image/webp"
-            srcset="assets/media/cover-world-25d.webp?v=20261211 1920w, assets/media/cover-world-25d@2x.webp?v=20261211 2688w"
+            srcset="assets/media/cover-world-25d-mobile.webp?v=20261211m2 1280w, assets/media/cover-world-25d.webp?v=20261211m2 1920w, assets/media/cover-world-25d@2x.webp?v=20261211m2 2688w"
             sizes="100vw">
           <img
             class="world-art-img"
-            src="assets/media/cover-world-25d.jpg?v=20261211"
+            src="assets/media/cover-world-25d.jpg?v=20261211m2"
             width="3840"
             height="2160"
             alt="SimShoot interactive cover connecting 8 real AesReShot-Eval portrait shoots"
@@ -103,7 +109,8 @@
         </div>
         <p class="hud-hint">
           <span class="hud-hint-dot" aria-hidden="true"></span>
-          <span>Hover to preview &middot; Click any scene to explore</span>
+          <span class="hint-desktop">Hover to preview &middot; Click any scene to explore</span>
+          <span class="hint-mobile">Tap any scene to preview &middot; Tap again for full studio</span>
         </p>
       </div>
 

@@ -98,12 +98,21 @@ body.in-studio-cover #back-top {
 
 .world-artboard {
   position: relative;
-  width: max(100vw, calc(100svh * 16 / 9));
-  height: max(100svh, calc(100vw * 9 / 16));
-  margin-left: min(0px, calc((100vw - 100svh * 16 / 9) * 0.5));
-  margin-top: min(0px, calc((100svh - 100vw * 9 / 16) * 0.52));
+  width: 100%;
+  height: 100%;
   transform-origin: center center;
   user-select: none;
+  background: #fbfcfe url("data:image/webp;base64,UklGRhwDAABXRUJQVlA4IBADAACwDgCdASpIACgAPrFKnUsnJCKhqrmcyOAWCUAZWq1bBtpJKAMWLKPI9rBmmeR76rVuqyc9kLGmJudg6MjOTfw5b9cMc+c8BqK/a20WjPz8bII6/JzzsWmCEO2JYO6unmN8akmQnHVqB6N7MaaTFtQib5W64BTxtOKy2ivx2tAA/v6rKLiqFhh+yfeuIAQc9hy+xZ+lF6yBXOFU8OCRkgWcyv9N/F4Hmzz78iP9P2yhnFiakmfYhUDctp0TnD5rxnZ+DdiWEVnJBMgK6wok7LzoUreMZDHbIRz5QeLnv0/eDt92wkb4kIPsXHygOoFCHtTfdm/wk0NUf7Atsi2yYsFVLQoubfQgPkZV0vOTJ1T1XUbEAQHRKQFBZoobsOjA5kL2ellzBANQ90oouZ5dHzXHe5V8gmpI7X7zNxC3lBWbYzUPQv1lipcuZQtX0fakc013iDRgsSffOuyNXyUd2LjXOGsbTL2G+Nz2CUiYORfmlFELRGDQM1GjEYzHPqqnq3eZKEuYnFkTfw+ZnOz7vaLQw/eqQ2v0FfrfsiMQz0Dn5R1FwrXS9/w7YAbM0mp9ZUiv6p8l5vd+LF0lhoJb+1ilauRIF4CVZNXP7hagPTDIm15ejcgCl8usJYZPcbAxAoDzBIdK6Gh2IuOGQge8B6nysLF/M4bbsMCTCiJi/Tp4GyWp8qRvyu+GI/T0hHYfHwviET6sTKicdkyOay91cSPRFOfiv07DE3tH0rYEASiU2EKE0xJFEspS37ZVEu+vebOyIGac4q2sICdlUbHONoOY4Y/WScl30MR36s1/QrENJYb8JShyAt4y+5Iz0GYyhi1WrTQZSCICPkCdPfFhimuNwAMEk8YsiObtlwu+TGbBd5AsgWwbNOVrXCidjO6kgexu3+0NECpycGC1kHE2KfZGJqRY23zvmAMWgsrCw94kQL1S9jROsho5pKvo0yYtA8M3lV2IhJTYzFxZNU0Nm7/zvx0bGOspiqtt2l3pIWgMDIblzeGkiw2RecUqpqIbwMDPcQPZMSYldfHYCWWZQAAA") center / cover no-repeat;
+}
+
+.world-rig-svg,
+.world-nodes {
+  transition: opacity 0.26s ease;
+}
+.world-artboard:not(.is-art-ready) .world-rig-svg,
+.world-artboard:not(.is-art-ready) .world-nodes {
+  opacity: 0;
+  pointer-events: none;
 }
 
 @media (min-width: 901px) {
@@ -540,6 +549,13 @@ body.in-studio-cover #back-top {
   box-shadow: 0 0 0 2.5px rgba(10, 124, 99, 0.18);
   flex-shrink: 0;
 }
+.hint-mobile {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .hint-desktop { display: none; }
+  .hint-mobile { display: inline; }
+}
 
 .hud-btn-more {
   display: inline-flex;
@@ -654,8 +670,8 @@ body.in-studio-cover #back-top {
   box-shadow: 0 0 0 3px rgba(10, 124, 99, 0.20);
 }
 
-/* Bottom Floating 8-Scene Filmstrip Dock — Hidden on Desktop for Full-Screen Immersion */
-@media (min-width: 761px) {
+/* Bottom Floating 8-Scene Filmstrip Dock — Hidden on Desktop (>= 901px) for Full-Screen Immersion */
+@media (min-width: 901px) {
   .hud-dock-wrap {
     display: none;
   }
@@ -1549,54 +1565,350 @@ body.in-studio-cover #back-top {
   margin-bottom: 12px;
 }
 
-/* ---------- Responsive Adaptations ---------- */
-@media (max-width: 1060px) {
+/* ---------- Responsive Adaptations (Phones & Portrait Tablets <= 900px) ---------- */
+@media (max-width: 900px) {
+  html.in-studio-cover,
+  body.in-studio-cover {
+    height: 100svh;
+    height: 100dvh;
+  }
+
+  .studio-cover {
+    height: 100svh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 7px;
+    padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .studio-cover::after {
+    display: none;
+  }
+  .studio-hud {
+    display: contents;
+  }
+  .world-leader-svg {
+    display: none !important;
+  }
+
+  /* 1. Top Compact Centered Title Card */
+  .hud-brand {
+    order: 1;
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    transform: none !important;
+    opacity: 1 !important;
+    width: 100%;
+    max-width: 660px;
+    margin: 0 auto;
+    padding: 9px 14px 10px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    flex-shrink: 0;
+  }
+  .hud-brand-top {
+    margin-bottom: 3px;
+  }
+  .hud-logo {
+    height: 23px;
+  }
+  .hud-title {
+    font-size: 1.04rem;
+    margin: 0 0 6px;
+  }
+  .hud-sub {
+    display: none;
+  }
+  .hud-btn-more {
+    padding: 6px 13px;
+    font-size: 0.75rem;
+  }
+  .hud-hint {
+    margin-top: 5px;
+    font-size: 0.67rem;
+  }
+  .hint-desktop {
+    display: none;
+  }
+  .hint-mobile {
+    display: inline;
+  }
+
+  /* 2. Full Uncropped Panoramic 16:9 Cover Map (All 8 Scenes Visible Edge-to-Edge!) */
+  .world-viewport {
+    order: 2;
+    position: relative;
+    inset: auto;
+    width: calc(100% + 20px);
+    max-width: 720px;
+    margin: 0 -10px;
+    align-self: center;
+    aspect-ratio: 16 / 8.15;
+    overflow: hidden;
+    cursor: default;
+    flex-shrink: 0;
+  }
+  .world-artboard {
+    position: absolute;
+    width: 107.6%;
+    height: 107.6%;
+    left: -3.8%;
+    top: -3.8%;
+    margin: 0;
+  }
+
+  /* Compact Zero-Overlap Numbered Scene Badges (01..08) on Mobile Map */
+  .node-pin {
+    padding: 2px;
+    border-radius: 50%;
+    gap: 0;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
+  }
+  .node-pin-title {
+    display: none;
+  }
+  .node-pin-num {
+    width: 18px;
+    height: 18px;
+    font-size: 0.60rem;
+  }
+  /* Keep all 8 numbered pins clearly visible & tappable on mobile even while one scene is active */
+  .studio-cover[data-has-hover="true"] .world-node:not(.is-active) .node-pin {
+    opacity: 0.86;
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+  .studio-cover[data-has-hover="true"] .world-node[data-pin-pos="below"]:not(.is-active) .node-pin {
+    opacity: 0.86;
+    transform: translate(-50%, 50%) scale(0.94);
+  }
+  .world-node.is-active .node-pin {
+    transform: translate(-50%, -56%) scale(1.18);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.28), 0 0 0 3px rgba(40, 98, 201, 0.28);
+  }
+  .world-node[data-pin-pos="below"].is-active .node-pin {
+    transform: translate(-50%, 46%) scale(1.18);
+  }
+  .studio-cover[data-has-hover="true"] .rig-group:not(.is-active) {
+    opacity: 0.34;
+  }
+
+  /* 3. Instant-Load Horizontal 8-Scene Switcher Strip with Right-Edge Scroll Cue */
+  .hud-dock-wrap {
+    order: 3;
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: 100%;
+    max-width: 660px;
+    margin: 0 auto;
+    flex-shrink: 0;
+  }
   .hud-dock {
     display: flex;
     overflow-x: auto;
     scrollbar-width: none;
+    gap: 6px;
+    padding: 4px 18px 4px 5px;
+    border-radius: 13px;
+    -webkit-overflow-scrolling: touch;
+    mask-image: linear-gradient(90deg, #000 0%, #000 92%, rgba(0, 0, 0, 0.18) 100%);
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 92%, rgba(0, 0, 0, 0.18) 100%);
   }
   .hud-dock::-webkit-scrollbar {
     display: none;
   }
   .dock-item {
     flex-shrink: 0;
+    padding: 3.5px 8px 3.5px 4.5px;
+    font-size: 0.70rem;
+  }
+  .dock-item:hover,
+  .dock-item.is-active {
+    transform: none;
+  }
+  .dock-thumb {
+    width: 21px;
+    height: 27px;
+  }
+
+  /* 4. Docked Bottom Live Scene Preview Card (Never Covers the Map!) */
+  .world-preview-card {
+    order: 4;
+    position: relative !important;
+    top: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    max-width: 660px;
+    margin: 0 auto;
+    padding: 9px 10px 10px;
+    border-radius: 16px;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.09);
+    flex-shrink: 0;
+  }
+  #wpc-close-btn {
+    display: none;
+  }
+  .wpc-head {
+    margin-bottom: 6px;
+  }
+  .wpc-title {
+    font-size: 0.85rem;
+  }
+  .wpc-stepper {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-bottom: 7px;
+    padding-bottom: 1px;
+  }
+  .wpc-stepper::-webkit-scrollbar {
+    display: none;
+  }
+  .wpc-step-btn {
+    flex-shrink: 0;
+    padding: 3.5px 7px;
+    font-size: 0.64rem;
+  }
+  .wpc-body-grid {
+    grid-template-columns: 176px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  /* Single-row horizontal scrollable 8-scene tab strip inside mobile/tablet modal */
+  .stm-canonical-body .tab-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 3px;
+    margin-bottom: 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .stm-canonical-body .tab-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .stm-canonical-body .tab-bar > * {
+    flex-shrink: 0;
   }
 }
 
-@media (max-width: 760px) {
+@media (min-width: 721px) and (max-width: 900px) {
+  .world-viewport {
+    width: 100%;
+    margin: 0 auto;
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .studio-cover {
+    gap: 4px;
+    padding: max(6px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom));
+  }
   .hud-brand {
-    max-width: calc(100vw - 28px);
-    width: auto;
-    left: 14px;
-    right: 14px;
-    top: 12px;
-    transform: none;
-    padding: 12px 14px;
+    padding: 7px 12px 7px;
   }
-  .hud-sub {
-    display: none;
+  .hud-logo {
+    height: 20px;
   }
-  .hud-controls {
-    display: none;
+  .hud-title {
+    font-size: 0.96rem;
+    margin: 0 0 4px;
+  }
+  .hud-btn-more {
+    padding: 5px 12px;
+    font-size: 0.72rem;
+  }
+  .hud-hint {
+    margin-top: 3.5px;
+    font-size: 0.63rem;
+    white-space: nowrap;
+  }
+  .world-viewport {
+    aspect-ratio: 16 / 8.05;
   }
   .world-preview-card {
-    top: auto;
-    bottom: 72px;
-    left: 14px !important;
-    right: 14px !important;
-    width: auto;
-    transform: translateY(10px);
-  }
-  .world-preview-card.is-open {
-    transform: translateY(0);
+    padding: 8px 9px 9px;
   }
   .wpc-body-grid {
-    grid-template-columns: 144px minmax(0, 1fr);
-    gap: 9px;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 8px;
   }
-  .world-leader-svg {
+  .wpc-side-col {
+    gap: 5px;
+  }
+  .wpc-coach {
+    min-height: 46px;
+    padding: 5px 7px;
+  }
+  .wpc-coach-line {
+    font-size: 0.63rem;
+    -webkit-line-clamp: 2;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .wpc-film-tag {
+    font-size: 0.44rem;
+  }
+  .wpc-evo-n {
     display: none;
+  }
+  .wpc-evo-item {
+    justify-content: center;
+    padding: 2.5px 3px;
+  }
+  .wpc-open-btn {
+    padding: 6.5px 10px;
+    font-size: 0.70rem;
+  }
+
+  /* Compact Full-Screen Walkthrough Modal on Phones */
+  .studio-modal {
+    width: calc(100vw - 10px);
+    max-height: calc(100svh - 14px);
+    max-height: calc(100dvh - 14px);
+    border-radius: 14px;
+  }
+  .stm-canonical-shell {
+    max-height: calc(100svh - 14px);
+    max-height: calc(100dvh - 14px);
+  }
+  .stm-canonical-head {
+    padding: 9px 11px;
+    gap: 7px;
+  }
+  .stm-canonical-head .module-badge {
+    display: none;
+  }
+  .stm-canonical-title {
+    font-size: 0.85rem;
+    line-height: 1.2;
+  }
+  .stm-canonical-btn {
+    padding: 5px 8.5px;
+    font-size: 0.69rem;
+    white-space: nowrap;
+  }
+  .stm-canonical-body {
+    padding: 10px 10px 14px;
   }
 }
 
