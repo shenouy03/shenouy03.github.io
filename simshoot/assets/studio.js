@@ -141,46 +141,58 @@
   let coverPrefetchScheduled = false;
   function scheduleIdleCoverPrefetch() {
     if (coverPrefetchScheduled) return;
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn && (conn.saveData || /^(slow-2g|2g|3g)$/i.test(conn.effectiveType || ''))) return;
     coverPrefetchScheduled = true;
-    const prefetched = new Set();
-    const queue = [];
-    ZONES.forEach(z => {
-      const run = z && z.run;
-      if (!run) return;
-      const urls = [];
-      const st0 = (run.states || [])[0];
-      if (st0 && st0.src) urls.push(st0.src);
-      (run.states || []).forEach(st => {
-        if (st && st.src) urls.push(toThumbSrc(st.src));
-      });
-      const r1 = (run.rounds || []).find(r => !r.is_stop);
-      if (r1) {
-        (r1.coarse_frames || []).forEach(f => {
-          if (f && f.src) urls.push(toThumbSrc(f.src));
-        });
-      }
-      queue.push(urls);
-    });
 
-    let qi = 0;
-    function step() {
-      if (!document.body.classList.contains('in-studio-cover') || qi >= queue.length) return;
-      for (const u of queue[qi++]) {
-        if (!u || prefetched.has(u)) continue;
-        prefetched.add(u);
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = u;
+    const runAfterLoad = () => {
+      const prefetched = new Set();
+      const queue = [];
+      ZONES.forEach((z, zi) => {
+        if (zi === hoveredIdx) return;
+        const run = z && z.run;
+        if (!run) return;
+        const urls = [];
+        const st0 = (run.states || [])[0];
+        if (st0 && st0.src) urls.push(st0.src);
+        (run.states || []).forEach(st => {
+          if (st && st.src) urls.push(toThumbSrc(st.src));
+        });
+        const r1 = (run.rounds || []).find(r => !r.is_stop);
+        if (r1) {
+          (r1.coarse_frames || []).forEach(f => {
+            if (f && f.src) urls.push(toThumbSrc(f.src));
+          });
+        }
+        queue.push(urls);
+      });
+
+      let qi = 0;
+      function step() {
+        if (!document.body.classList.contains('in-studio-cover') || qi >= queue.length) return;
+        for (const u of queue[qi++]) {
+          if (!u || prefetched.has(u)) continue;
+          prefetched.add(u);
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = u;
+        }
+        if (qi < queue.length) setTimeout(step, 220);
       }
-      if (qi < queue.length) setTimeout(step, 130);
+      setTimeout(() => {
+        if ('requestIdleCallback' in window) {
+          window.requestIdleCallback(() => step(), { timeout: 1500 });
+        } else {
+          step();
+        }
+      }, 1400);
+    };
+
+    if (document.readyState === 'complete') {
+      runAfterLoad();
+    } else {
+      window.addEventListener('load', runAfterLoad, { once: true });
     }
-    setTimeout(() => {
-      if ('requestIdleCallback' in window) {
-        window.requestIdleCallback(() => step(), { timeout: 900 });
-      } else {
-        step();
-      }
-    }, 650);
   }
 
   // Reveal 3D camera frustums & scene pins smoothly once the cover image paints (prevents floating wireframes on slow networks)
@@ -893,8 +905,14 @@
         }
       };
       if (isMobileSplit()) {
-        // Let crisp WebP portrait & 5 filmstrip thumbnails paint uncontested first
-        mobileVidLoadTimer = setTimeout(loadRoundVideo, 85);
+        // Wait until wpcStill portrait image has painted so images get 100% bandwidth priority over MP4 video
+        const queueVideo = () => { mobileVidLoadTimer = setTimeout(loadRoundVideo, 120); };
+        if (wpcStill.complete && wpcStill.naturalWidth > 0) {
+          queueVideo();
+        } else {
+          wpcStill.addEventListener('load', queueVideo, { once: true });
+          mobileVidLoadTimer = setTimeout(loadRoundVideo, 600);
+        }
       } else {
         loadRoundVideo();
       }
