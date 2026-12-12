@@ -104,6 +104,12 @@
     return String(src || '').replace(/^(assets\/media\/(?:studio|img))\/([^/?#]+\.webp)/, '$1/th/$2');
   }
 
+  // Only the small cover card uses a compact encode. The modal and paper
+  // use the original path and its colour-corrected cache key in app.js.
+  function previewVideoSrc(src) {
+    return 'assets/media/preview/' + src.split('/').pop() + '?v=coast3';
+  }
+
   function setDslTokens(node, text) {
     const s = String(text || '');
     node.replaceChildren();
@@ -131,86 +137,27 @@
   let activeFilter = 'all';
   let hoveredIdx = -1;
   let hoverCloseTimer = 0;
-  let previewWipeAnim = 0;
-  let previewManualScrub = false;
+  let hoverIntentTimer = 0;
+  let inspectTimer = 0;
+  const cleanButton = document.getElementById('clean-view');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const coarsePointer = window.matchMedia('(pointer: coarse)');
   const isMobileSplit = () => window.innerWidth <= 900;
 
   let mobileVidLoadTimer = 0;
-  let coverPrefetchScheduled = false;
-  function scheduleIdleCoverPrefetch() {
-    if (coverPrefetchScheduled) return;
-    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    if (conn && (conn.saveData || /^(slow-2g|2g|3g)$/i.test(conn.effectiveType || ''))) return;
-    coverPrefetchScheduled = true;
-
-    const runAfterLoad = () => {
-      const prefetched = new Set();
-      const queue = [];
-      ZONES.forEach((z, zi) => {
-        if (zi === hoveredIdx) return;
-        const run = z && z.run;
-        if (!run) return;
-        const urls = [];
-        const st0 = (run.states || [])[0];
-        if (st0 && st0.src) urls.push(st0.src);
-        (run.states || []).forEach(st => {
-          if (st && st.src) urls.push(toThumbSrc(st.src));
-        });
-        const r1 = (run.rounds || []).find(r => !r.is_stop);
-        if (r1) {
-          (r1.coarse_frames || []).forEach(f => {
-            if (f && f.src) urls.push(toThumbSrc(f.src));
-          });
-        }
-        queue.push(urls);
-      });
-
-      let qi = 0;
-      function step() {
-        if (!document.body.classList.contains('in-studio-cover') || qi >= queue.length) return;
-        for (const u of queue[qi++]) {
-          if (!u || prefetched.has(u)) continue;
-          prefetched.add(u);
-          const img = new Image();
-          img.decoding = 'async';
-          img.src = u;
-        }
-        if (qi < queue.length) setTimeout(step, 220);
-      }
-      setTimeout(() => {
-        if ('requestIdleCallback' in window) {
-          window.requestIdleCallback(() => step(), { timeout: 1500 });
-        } else {
-          step();
-        }
-      }, 1400);
-    };
-
-    if (document.readyState === 'complete') {
-      runAfterLoad();
-    } else {
-      window.addEventListener('load', runAfterLoad, { once: true });
-    }
-  }
-
-  // Reveal 3D camera frustums & scene pins smoothly once the cover image paints (prevents floating wireframes on slow networks)
-  const artImgEl = artboardEl.querySelector('.world-art-img');
-  const markArtReady = () => {
-    artboardEl.classList.add('is-art-ready');
-    if (document.documentElement.classList.contains('in-studio-cover')) {
-      scheduleIdleCoverPrefetch();
-    }
-  };
-  if (artImgEl) {
-    if (artImgEl.complete && artImgEl.naturalWidth > 0) {
-      markArtReady();
-    } else {
-      artImgEl.addEventListener('load', markArtReady, { once: true });
-    }
-  } else {
-    markArtReady();
+  // A direct link to the paper never mounts the panorama, cameras or dock.
+  function mountWorld() {
+    if (artboardEl.querySelector('picture')) return;
+    const content = document.getElementById('cover-picture').content;
+    const fragment = document.importNode(content, true);
+    const art = fragment.querySelector('img');
+    art.addEventListener('load', () => artboardEl.classList.add('is-art-ready'), { once: true });
+    art.addEventListener('error', () => {
+      // Also recover if a browser supports AVIF but this particular file fails.
+      art.closest('picture')?.querySelector('source[type="image/avif"]')?.remove();
+    }, { once: true });
+    artboardEl.prepend(fragment);
+    buildWorldScene();
   }
 
   /* ==========================================================================
@@ -223,6 +170,7 @@
 
   function enterCoverMode({ pushHistory = false } = {}) {
     if (modalEl.open) modalEl.close();
+    mountWorld();
     const methodVid = document.getElementById('method-video');
     if (methodVid && !methodVid.paused) methodVid.pause();
 
@@ -233,10 +181,7 @@
     if (pushHistory && window.location.hash && window.location.hash !== '#cover' && window.location.hash !== '#studio') {
       history.pushState(null, '', window.location.pathname + window.location.search);
     }
-    centerViewportIfOverflow();
-    if (isMobileSplit() && hoveredIdx < 0) {
-      activateHoverZone(1);
-    }
+    coverEl.scrollTop = 0;
   }
 
   function enterPaperMode({ targetHash = '', pushHistory = true, selectRunCaseId = '' } = {}) {
@@ -247,6 +192,7 @@
     coverEl.setAttribute('inert', '');
     document.documentElement.classList.remove('in-studio-cover');
     document.body.classList.remove('in-studio-cover');
+    window.loadPaperMath?.();
 
     if (typeof window.activateAcademicPageLazyMount === 'function') {
       window.activateAcademicPageLazyMount(targetHash);
@@ -309,6 +255,12 @@
   const rigGroups = [];
   const nodeEls = [];
   const dockEls = [];
+  // Keep the original scene controls available if the optional pose file
+  // is missing from a static copy.
+  const cameraPoses = ZONES.map(z => window.SIMSHOOT_CAMERA_POSES?.[z.num] ?? {
+    cx: z.cam_x * 16, cy: z.cam_y * 9, size: .85,
+    footX: z.cam_x * 16 - Math.sign(z.subj_x-z.cam_x) * 20, footY: z.cam_y * 9 + 40
+  });
 
   function svgEl(tag, attrs = {}) {
     const el = document.createElementNS(SVG_NS, tag);
@@ -316,157 +268,83 @@
     return el;
   }
 
+  // Coordinates are relative to the optical center, so an animated change in
+  // the field of view can never pull the field away from the front of the lens.
+  function addCamera(g, z, pose, sx, sy) {
+    const { cx, cy, footX, footY, size } = pose;
+    const dir = Math.sign(sx - cx);
+    const dx = Math.abs(sx - cx);
+    const t = Math.min(.68, Math.max(.36, 1 - 29 / dx));
+    const x = (sx - cx) * t, y = (sy - cy) * t;
+    const h = Math.min(32, Math.hypot(x, y) * .61);
+    const w = Math.min(4.7, Math.abs(x) * .105);
+    const a = [x - dir*w, y - h], b = [x + dir*w, y - h*.78];
+    const c = [x + dir*w, y + h], d = [x - dir*w, y + h*.78];
+
+    const aim = svgEl('g', { transform: `translate(${cx} ${cy})`, class: 'rig-sight', color: z.accent });
+    const view = svgEl('g', { class: 'rig-cam-assembly' });
+    const rays = `M${a} L0 0 L${c}`;
+    const plane = `M${a} L${b} L${c} L${d} Z`;
+    view.append(
+      svgEl('path', { d: rays, class: 'rig-cone' }),
+      svgEl('path', { d: rays, class: 'rig-outline' }),
+      svgEl('path', { d: rays, class: 'rig-beam' }),
+      svgEl('path', { d: `M${b} L0 0 L${d}`, class: 'rig-inner' }),
+      svgEl('path', { d: plane, class: 'rig-plane' })
+    );
+    aim.append(view);
+    g.append(aim);
+
+    const stand = svgEl('g', { class: 'rig-camera', transform: `translate(${cx} ${cy})` });
+    const floor = svgEl('g', {transform: `translate(${footX-cx} ${footY-cy}) scale(${size})`});
+    floor.append(svgEl('ellipse', {cx: 1, cy: 0, rx: 23, ry: 8, fill: 'url(#camera-contact)'}));
+    if (z.rig_kind.startsWith('orbit')) {
+      floor.append(svgEl('path', {class: 'rig-arc', d: 'M-23 -4 A26 12 0 1 0 23 -4',
+        fill: 'none', stroke: z.accent, 'stroke-linecap': 'round'}));
+    }
+    const unit = svgEl('g', {class: 'rig-unit'});
+    const image = svgEl('image', {
+      href: `assets/camera-${z.num}.webp`, x: -(dir>0 ? 50 : 14)*size, y: -36*size,
+      width: 64*size, height: 104*size, preserveAspectRatio: 'none'
+    });
+    unit.append(floor, image);
+    stand.append(unit);
+    g.append(stand);
+  }
+
   function buildWorldScene() {
     rigSvgEl.replaceChildren();
     nodesEl.replaceChildren();
     dockEl?.replaceChildren();
-
     const defs = svgEl('defs');
-    ZONES.forEach((z, idx) => {
-      const grad = svgEl('radialGradient', { id: `spot-grad-${idx}`, cx: '50%', cy: '50%', r: '50%' });
-      grad.append(
-        svgEl('stop', { offset: '0%', 'stop-color': z.accent, 'stop-opacity': '0.36' }),
-        svgEl('stop', { offset: '60%', 'stop-color': z.accent, 'stop-opacity': '0.10' }),
-        svgEl('stop', { offset: '100%', 'stop-color': z.accent, 'stop-opacity': '0' })
-      );
-      defs.append(grad);
-    });
+    const gradient = svgEl('radialGradient', { id: 'camera-contact' });
+    gradient.append(
+      svgEl('stop', {offset: '0%', 'stop-color': '#1c1917', 'stop-opacity': '.4'}),
+      svgEl('stop', {offset: '100%', 'stop-color': '#1c1917', 'stop-opacity': '0'})
+    );
+    defs.append(gradient);
     rigSvgEl.append(defs);
 
     ZONES.forEach((z, idx) => {
       const sx = (z.subj_x / 100) * 1600;
       const sy = (z.subj_y / 100) * 900;
-      const cx = (z.cam_x / 100) * 1600;
-      const cy = (z.cam_y / 100) * 900;
-
-      const dx = sx - cx;
-      const dy = sy - cy;
+      const pose = cameraPoses[idx];
+      const dx = sx - pose.cx, dy = sy - pose.cy;
       const dist = Math.hypot(dx, dy) || 1;
       const ux = dx / dist;
-      const uy = dy / dist;
-      const px = -uy;
-      const py = ux;
-
       const g = svgEl('g', { class: 'rig-group', 'data-idx': idx });
-
-      // 1. Soft key-light halo on subject
-      g.append(svgEl('ellipse', {
-        class: 'rig-spotlight',
-        cx: sx.toFixed(1),
-        cy: (sy + 14).toFixed(1),
-        rx: '84',
-        ry: '54',
-        fill: `url(#spot-grad-${idx})`,
-      }));
-
-      // 2. Isometric 3D Camera Frustum Pyramid aiming from (cx, cy) -> (sx, sy)
-      const nearDist = 20;
-      const farDist = Math.min(dist * 0.78, 86);
-      const nw = 11, nh = 8;
-      const fw = 30, fh = 21;
-
-      const nCx = cx + ux * nearDist;
-      const nCy = cy + uy * nearDist;
-      const fCx = cx + ux * farDist;
-      const fCy = cy + uy * farDist;
-
-      // Isometric quad helper around plane center
-      const quadPts = (qCx, qCy, w, hgt) => [
-        [qCx - px * w, qCy - py * w - hgt],
-        [qCx + px * w, qCy + py * w - hgt * 0.7],
-        [qCx + px * w, qCy + py * w + hgt],
-        [qCx - px * w, qCy - py * w + hgt * 0.7],
-      ];
-      const nearQ = quadPts(nCx, nCy, nw, nh);
-      const farQ = quadPts(fCx, fCy, fw, fh);
-
-      // Translucent frustum beam fill + rays + camera cube inside .rig-cam-assembly so active round animates the 3D camera!
-      const camAsm = svgEl('g', { class: 'rig-cam-assembly' });
-      camAsm.append(svgEl('polygon', {
-        class: 'rig-frustum-cone',
-        points: `${cx.toFixed(1)},${cy.toFixed(1)} ${farQ[0][0].toFixed(1)},${farQ[0][1].toFixed(1)} ${farQ[2][0].toFixed(1)},${farQ[2][1].toFixed(1)}`,
-        fill: z.accent,
-        'fill-opacity': '0.13',
-      }));
-
-      // 4 Frustum pyramid rays from camera apex to far frame corners (with white halo under-stroke for high contrast over foliage/wood)
-      farQ.forEach(pt => {
-        camAsm.append(
-          svgEl('line', {
-            x1: cx.toFixed(1), y1: cy.toFixed(1),
-            x2: pt[0].toFixed(1), y2: pt[1].toFixed(1),
-            stroke: 'rgba(255, 255, 255, 0.72)',
-            'stroke-width': '3.0',
-            'stroke-linecap': 'round',
-          }),
-          svgEl('line', {
-            x1: cx.toFixed(1), y1: cy.toFixed(1),
-            x2: pt[0].toFixed(1), y2: pt[1].toFixed(1),
-            stroke: z.accent,
-            'stroke-width': '1.55',
-            'stroke-opacity': '0.92',
-            'stroke-linecap': 'round',
-          })
-        );
-      });
-
-      // Near image-plane quad & Far image-plane quad (like "Before the Shutter"!)
-      camAsm.append(svgEl('polygon', {
-        points: nearQ.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '),
-        fill: z.accent,
-        'fill-opacity': '0.28',
-        stroke: '#ffffff',
-        'stroke-width': '1.5',
-      }));
-      const farPtsStr = farQ.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
-      camAsm.append(
-        svgEl('polygon', {
-          points: farPtsStr,
-          fill: 'none',
-          stroke: 'rgba(255, 255, 255, 0.78)',
-          'stroke-width': '3.4',
-          'stroke-linejoin': 'round',
-        }),
-        svgEl('polygon', {
-          points: farPtsStr,
-          fill: z.accent,
-          'fill-opacity': '0.10',
-          stroke: z.accent,
-          'stroke-width': '1.85',
-          'stroke-linejoin': 'round',
-        })
-      );
-
-      // Miniature isometric camera body cube behind apex
-      const bx = cx - ux * 8;
-      const by = cy - uy * 8;
-      camAsm.append(svgEl('rect', {
-        x: (bx - 8).toFixed(1),
-        y: (by - 6).toFixed(1),
-        width: '16',
-        height: '12',
-        rx: '3',
-        fill: '#ffffff',
-        stroke: '#161a21',
-        'stroke-width': '1.65',
-      }));
-      camAsm.append(svgEl('circle', {
-        cx: cx.toFixed(1),
-        cy: cy.toFixed(1),
-        r: '3.4',
-        fill: z.accent,
-      }));
-      g.append(camAsm);
+      addCamera(g, z, pose, sx, sy);
 
       // Live round-synced subject / DoF / lighting spatial overlays on cover
       const cueSubject = svgEl('g', { class: 'rig-live-cue cue-subject' });
+      const focusY = sy - (z.num === '05' ? 9 : 14);
       cueSubject.append(svgEl('circle', {
-        cx: sx.toFixed(1), cy: (sy - 14).toFixed(1), r: '24',
-        fill: 'none', stroke: '#ffffff', 'stroke-width': '3.2', 'stroke-opacity': '0.75',
+        cx: sx.toFixed(1), cy: focusY.toFixed(1), r: '24',
+        fill: 'none', stroke: '#ffffff', 'stroke-width': '2.5', 'stroke-opacity': '0.65',
       }));
       cueSubject.append(svgEl('circle', {
-        cx: sx.toFixed(1), cy: (sy - 14).toFixed(1), r: '24',
-        fill: 'none', stroke: '#2862c9', 'stroke-width': '1.8', 'stroke-dasharray': '5 4',
+        cx: sx.toFixed(1), cy: focusY.toFixed(1), r: '24',
+        fill: 'none', stroke: z.accent, 'stroke-width': '1.3', 'stroke-dasharray': '5 4',
       }));
       const cueDof = svgEl('g', { class: 'rig-live-cue cue-dof' });
       cueDof.append(
@@ -483,57 +361,6 @@
       );
       g.append(cueSubject, cueDof, cueLight);
 
-      // 3. Action-specific "Before-the-Shutter" trajectory cue
-      if (z.rig_kind === 'orbit' || z.rig_kind === 'orbit_low') {
-        const arcStartX = cx - px * 26 + (z.rig_kind === 'orbit_low' ? 0 : -6);
-        const arcStartY = cy - py * 26 - (z.rig_kind === 'orbit_low' ? 26 : 8);
-        const arcEndX = cx + px * 26;
-        const arcEndY = cy + py * 26 + (z.rig_kind === 'orbit_low' ? 12 : 6);
-        const ctrlX = cx - ux * 22;
-        const ctrlY = cy - uy * 18;
-        g.append(svgEl('path', {
-          class: 'rig-arc',
-          d: `M ${arcStartX.toFixed(1)} ${arcStartY.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${arcEndX.toFixed(1)} ${arcEndY.toFixed(1)}`,
-          fill: 'none',
-          stroke: '#c2581d',
-          'stroke-width': '2.25',
-        }));
-      } else if (z.rig_kind === 'zoom' || z.rig_kind === 'dof_zoom' || z.rig_kind === 'translate') {
-        const innerQ = quadPts(fCx + ux * 10, fCy + uy * 10, fw * 0.62, fh * 0.62);
-        g.append(svgEl('polygon', {
-          points: innerQ.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '),
-          fill: 'none',
-          stroke: '#0a7c63',
-          'stroke-width': '1.85',
-          'stroke-dasharray': '4 3',
-        }));
-      } else if (z.rig_kind === 'dof') {
-        const bx2 = sx + ux * 22;
-        const by2 = sy + uy * 10 - 12;
-        g.append(
-          svgEl('circle', { cx: bx2.toFixed(1), cy: by2.toFixed(1), r: '18', fill: 'none', stroke: '#0a7c63', 'stroke-width': '1.6', 'stroke-dasharray': '4 4', 'stroke-opacity': '0.9' }),
-          svgEl('circle', { cx: (bx2 + 14).toFixed(1), cy: (by2 - 9).toFixed(1), r: '11', fill: '#0a7c63', 'fill-opacity': '0.18', stroke: '#0a7c63', 'stroke-width': '1.35' })
-        );
-      } else if (z.rig_kind === 'light' || z.rig_kind === 'light_pose') {
-        const lx = sx - px * 42;
-        const ly = sy - 44;
-        g.append(
-          svgEl('polygon', {
-            points: `${lx.toFixed(1)},${ly.toFixed(1)} ${(sx - 16).toFixed(1)},${(sy - 18).toFixed(1)} ${(sx + 16).toFixed(1)},${(sy + 14).toFixed(1)}`,
-            fill: '#f59e0b',
-            'fill-opacity': '0.24',
-          }),
-          svgEl('circle', {
-            cx: lx.toFixed(1),
-            cy: ly.toFixed(1),
-            r: '6.5',
-            fill: '#f59e0b',
-            stroke: '#ffffff',
-            'stroke-width': '1.6',
-          })
-        );
-      }
-
       rigSvgEl.append(g);
       rigGroups.push(g);
 
@@ -548,27 +375,31 @@
       if (z.pin_dx) btn.style.setProperty('--pin-dx', `${z.pin_dx}px`);
       if (z.pin_dy) btn.style.setProperty('--pin-dy', `${z.pin_dy}px`);
       if (z.pin_top != null) btn.style.setProperty('--pin-top', `${z.pin_top}%`);
-      if (z.pin_pos) btn.dataset.pinPos = z.pin_pos;
+      if (z.pin_pos || z.num === '08') btn.dataset.pinPos = z.pin_pos || 'below';
+      btn.setAttribute('aria-controls', previewCardEl.id);
+      btn.setAttribute('aria-expanded', 'false');
       btn.setAttribute('aria-label', `${z.num} ${z.zone_title} — Case #${z.case_id} (${z.track === 'targeted' ? 'Targeted' : 'Open-Ended'})`);
 
       const vf = h('span', 'node-viewfinder');
       const pin = h('span', 'node-pin');
       pin.append(
         h('span', 'node-pin-num', z.num),
-        h('span', 'node-pin-title', z.zone_title)
+        h('span', 'node-pin-title', z.dock_label)
       );
       btn.append(vf, pin);
 
-      btn.addEventListener('pointerenter', e => {
-        if (e.pointerType === 'touch') return;
-        activateHoverZone(idx);
+      btn.addEventListener('pointermove', event => {
+        if (event.pointerType === 'touch' || isMobileSplit() || hoverIntentTimer || hoveredIdx === idx) return;
+        const delay = hoveredIdx < 0 ? 100 : performance.now() < movingTowardCardUntil ? 300 : 150;
+        hoverIntentTimer = setTimeout(() => activateHoverZone(idx), delay);
       });
       btn.addEventListener('pointerleave', e => {
         if (e.pointerType === 'touch') return;
+        cancelIntent();
         scheduleClearHover();
       });
       btn.addEventListener('focus', () => {
-        if (!coarsePointer.matches && !isMobileSplit() && btn.matches(':focus-visible')) {
+        if (!activeModalStudio && !coarsePointer.matches && !isMobileSplit() && btn.matches(':focus-visible')) {
           activateHoverZone(idx);
         }
       });
@@ -586,9 +417,12 @@
       nodeEls.push(btn);
 
       // Bottom Dock Pill (uses 2 KB micro-thumbnail for instant mobile paint)
-      const finalThumb = `assets/media/studio/dock_${z.num}.webp`;
+      const finalThumb = toThumbSrc(z.run.states[0].src);
       const dBtn = h('button', 'dock-item');
       dBtn.type = 'button';
+      dBtn.setAttribute('aria-label', `${z.num} ${z.zone_title}`);
+      dBtn.setAttribute('aria-controls', previewCardEl.id);
+      dBtn.setAttribute('aria-expanded', 'false');
       dBtn.style.setProperty('--dock-accent', z.accent);
       if (finalThumb) {
         const im = h('img', 'dock-thumb');
@@ -675,12 +509,30 @@
   let hoverAutoPlay = true;
   let hoverStepIdx = 0; // 0..simRounds.length (simRounds.length = Voluntary Stop beat)
   let hoverStepStartMs = 0;
+  let videoPhase = 'idle';
+  function playPreview() {
+    const epoch = hoverSeqEpoch;
+    wpcVideo.play().catch(error => {
+      if (epoch === hoverSeqEpoch && error.name !== 'AbortError') videoPhase = 'failed';
+    });
+  }
   let hoverLiveMapTag = '';
   let hoverStepBtns = [];
   let hoverEvoBtns = [];
   let hoverFilmCells = [];
   let hoverShownFine = false;
   let hoverLockFired = false;
+  let pausedAt = 0;
+
+  const partButtons = previewCardEl.querySelectorAll('.decision-loop button');
+  function setPreviewRole(role) {
+    wpcCoach.dataset.role = role;
+    const current = role === 'stop' ? 'planner' : role === 'rejected' ? 'selector' : role;
+    for (const button of partButtons) {
+      if (button.dataset.part === current) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    }
+  }
 
   function fireWpcShutter() {
     if (!wpcShutter || reducedMotion.matches) return;
@@ -702,6 +554,7 @@
 
   function populateWpcFilmCells(rd, useFine, onInspectFrame) {
     if (!wpcFilmGrid) return;
+    clearTimeout(inspectTimer);
     hoverShownFine = !!useFine;
     const frames = (useFine && rd.refine_frames && rd.refine_frames.length)
       ? rd.refine_frames
@@ -723,21 +576,29 @@
     wpcFilmGrid.replaceChildren();
     hoverFilmCells = [];
     frames.forEach((f, fi) => {
-      const cell = h('div', 'wpc-film-cell' + (f.in_bracket && !useFine ? ' is-bracket-edge' : ''));
+      const cell = h('button', 'wpc-film-cell' + (f.in_bracket && !useFine ? ' is-bracket-edge' : ''));
+      cell.type = 'button';
+      cell.title = f.tag ? `${f.label} · ${f.tag}` : f.label;
+      cell.setAttribute('aria-label', `Inspect ${cell.title}`);
       const thumb = h('div', 'wpc-film-thumb');
       const im = h('img');
       im.src = toThumbSrc(f.src);
       im.alt = f.label;
       const lblTxt = (f.chosen && rd.accepted) ? `${f.label}★` : (f.is_new ? `+${f.label}` : f.label);
-      const lbl = h('span', 'wpc-f-lbl', lblTxt);
-      thumb.append(im, lbl);
-      const tag = h('div', 'wpc-f-tag', f.tag || f.label);
+      thumb.append(im);
+      const tag = h('div', 'wpc-f-tag', lblTxt);
       cell.append(thumb, tag);
 
-      const inspect = () => onInspectFrame(f, fi);
+      const inspect = () => {
+        clearTimeout(inspectTimer);
+        onInspectFrame(f, fi);
+      };
       cell.addEventListener('pointerenter', e => {
-        if (e.pointerType !== 'touch') inspect();
+        if (e.pointerType !== 'touch' && !previewCardEl.classList.contains('is-reading')) {
+          inspectTimer = setTimeout(inspect, 180);
+        }
       });
+      cell.addEventListener('pointerleave', () => clearTimeout(inspectTimer));
       cell.addEventListener('click', inspect);
 
       wpcFilmGrid.append(cell);
@@ -746,9 +607,11 @@
   }
 
   function syncWpcPlayUi() {
-    if (wpcPlayBtn) wpcPlayBtn.innerHTML = hoverAutoPlay ? '&#10074;&#10074;' : '&#9654;';
+    wpcPlayBtn.innerHTML = hoverAutoPlay ? '&#10074;&#10074;' : '&#9654;';
+    wpcPlayBtn.title = hoverAutoPlay ? 'Pause preview' : pausedAt ? 'Resume preview' : 'Replay round';
+    wpcPlayBtn.setAttribute('aria-label', wpcPlayBtn.title);
     if (wpcLivePill) {
-      wpcLivePill.textContent = hoverAutoPlay ? 'LIVE ACTIONS' : 'INTERACTIVE';
+      wpcLivePill.textContent = hoverAutoPlay ? 'REPLAY' : 'PAUSED';
       wpcLivePill.classList.toggle('is-paused', !hoverAutoPlay);
     }
   }
@@ -757,21 +620,34 @@
     if (!leaderSvgEl) return;
     leaderSvgEl.replaceChildren();
     if (hoveredIdx < 0 || !previewCardEl.classList.contains('is-open')) return;
-    if (window.innerWidth <= 760) return;
+    if (isMobileSplit()) return;
 
     const z = ZONES[hoveredIdx];
     const artRect = artboardEl.getBoundingClientRect();
     const cardRect = previewCardEl.getBoundingClientRect();
     if (!artRect.width || !cardRect.width) return;
+    // Avoid half-visible badges where the preview crosses a scene marker.
+    const pins = nodeEls.map(node => node.querySelector('.node-pin').getBoundingClientRect());
+    pins.forEach((pin, i) => {
+      const covered = pin.right > cardRect.left - 4 && pin.left < cardRect.right + 4 &&
+        pin.bottom > cardRect.top - 4 && pin.top < cardRect.bottom + 4;
+      nodeEls[i].classList.toggle('under-preview', i !== hoveredIdx && covered);
+    });
 
-    const camScreenX = artRect.left + (z.cam_x / 100) * artRect.width;
-    const camScreenY = artRect.top + (z.cam_y / 100) * artRect.height;
-
-    const anchorX = cardRect.left - 4;
-    const anchorY = cardRect.top + Math.min(175, cardRect.height * 0.42);
-    const elbowX = camScreenX + (anchorX - camScreenX) * 0.45;
-
-    const dStr = `M ${camScreenX.toFixed(1)} ${camScreenY.toFixed(1)} L ${elbowX.toFixed(1)} ${anchorY.toFixed(1)} L ${anchorX.toFixed(1)} ${anchorY.toFixed(1)}`;
+    const onLeft = previewCardEl.dataset.side === 'left';
+    const anchorX = onLeft ? cardRect.right + 3 : cardRect.left - 3;
+    const lane = { '03': 590, '04': 600, '05': 600, '08': 744 }[z.num] || 232;
+    const laneY = artRect.top + artRect.height * lane / 900;
+    // Start the leader just outside the camera silhouette, clear of the lens.
+    const pose = cameraPoses[hoveredIdx];
+    const leaderX = pose.footX - (z.num === '06' ? 20 : 0);
+    const leaderY = pose.footY + (lane > pose.footY ? 13 : -73) * pose.size;
+    const camScreenX = artRect.left + artRect.width * leaderX / 1600;
+    const camScreenY = artRect.top + artRect.height * leaderY / 900;
+    const bendX = camScreenX + ({ '07': -55, '08': 92 }[z.num] || 0) * artRect.width / 1600;
+    const anchorY = Math.min(cardRect.bottom - 24, Math.max(cardRect.top + 24, laneY));
+    const exitX = anchorX + Math.sign(bendX - anchorX) * Math.min(42, Math.abs(bendX - anchorX) / 3);
+    const dStr = `M ${camScreenX} ${camScreenY} L ${bendX} ${laneY} H ${exitX} L ${anchorX} ${anchorY}`;
     const halo = svgEl('path', { class: 'leader-halo', d: dStr });
     const path = svgEl('path', { class: 'leader-path', d: dStr, stroke: z.accent });
     const dot1 = svgEl('circle', { cx: camScreenX.toFixed(1), cy: camScreenY.toFixed(1), r: '5', fill: z.accent, stroke: '#ffffff', 'stroke-width': '1.8' });
@@ -782,8 +658,9 @@
     if (hoverLiveMapTag) {
       const tagW = Math.max(108, hoverLiveMapTag.length * 6.5 + 20);
       const tagH = 23;
-      const tx = Math.max(16, Math.min(window.innerWidth - tagW - 16, camScreenX - tagW * 0.5));
-      const ty = Math.min(window.innerHeight - 92, camScreenY + 13);
+      if (Math.abs(bendX - exitX) < tagW + 12) return;
+      const tx = (bendX + exitX - tagW) / 2;
+      const ty = laneY - tagH / 2;
       const pillG = svgEl('g');
       pillG.append(
         svgEl('rect', {
@@ -810,7 +687,11 @@
     }
   }
 
-  function mountHoverStep(idx, stepIdx, { autoPlay = hoverAutoPlay } = {}) {
+  function planningTime(round) {
+    return round.accepted ? 720 : 420;
+  }
+
+  function mountHoverStep(idx, stepIdx, { autoPlay = hoverAutoPlay, part = '' } = {}) {
     const z = ZONES[idx];
     if (!z || !z.run) return;
     const run = z.run;
@@ -818,18 +699,25 @@
     const states = run.states || [];
     const totalSteps = simRounds.length + 1;
     hoverStepIdx = ((stepIdx % totalSteps) + totalSteps) % totalSteps;
+    clearTimeout(mobileVidLoadTimer);
+    pausedAt = 0;
+    wpcVideo.pause();
     hoverAutoPlay = autoPlay;
     hoverStepStartMs = performance.now();
+    videoPhase = 'idle';
     hoverLockFired = false;
+    wpcCoachLine.removeAttribute('title');
     syncWpcPlayUi();
 
     const isStop = hoverStepIdx === simRounds.length;
     const rd = isStop ? null : simRounds[hoverStepIdx];
     const adId = inferAdapterId(rd);
+    previewCardEl.classList.toggle('is-reading', part === 'planner' || part === 'selector');
 
     // Update stepper buttons
     hoverStepBtns.forEach((b, bi) => {
       b.classList.toggle('is-active', bi === hoverStepIdx);
+      b.setAttribute('aria-pressed', bi === hoverStepIdx);
       b.classList.toggle('is-done', bi < hoverStepIdx && (bi === simRounds.length || simRounds[bi].accepted));
       b.style.setProperty('--step-p', bi < hoverStepIdx ? '1' : '0');
     });
@@ -847,10 +735,10 @@
         wpcStill.src = finalSt.src;
         wpcStill.classList.add('visible');
       }
-      wpcCoach.dataset.role = 'stop';
+      setPreviewRole('stop');
       wpcCoachAvatar.innerHTML = iconHtml('stop');
-      wpcCoachKicker.textContent = `✓ Voluntary Planner Stop · ${states.length - 1} Photoshoot Edits Committed`;
-      wpcCoachLine.textContent = run.headline || 'All photographic goals satisfied cleanly — loop complete.';
+      wpcCoachKicker.textContent = `VLM Planner · Stop at ${finalSt.short_label}`;
+      wpcCoachLine.textContent = run.rounds.find(round => round.is_stop)?.planner_diag || run.headline;
       wpcPhaseBadge.className = 'wpc-phase-badge is-locked';
       wpcPhaseBadge.innerHTML = `${iconHtml('stop')}<span>Shoot Complete · ${finalSt ? finalSt.short_label : 'Final'}</span>`;
       wpcFrameCounter.textContent = `★ ${finalSt ? finalSt.short_label : 'Done'}`;
@@ -888,31 +776,40 @@
     wpcExtentFill.style.setProperty('--ext-pct', '0%');
     wpcFrameCounter.textContent = 'F00/38';
 
-    // Show starting state S_in while video prepares
+    // Use the already loaded dock preview until the requested portrait decodes.
+    // Never download the other seven scenes just because the cover is idle.
     if (stIn) {
-      wpcStill.src = stIn.src;
+      if (wpcStill.getAttribute('src') !== stIn.src) {
+        const thumb = toThumbSrc(stIn.src);
+        const preview = dockEls[idx]?.querySelector('img');
+        if (preview?.naturalWidth && preview.getAttribute('src') === thumb) {
+          wpcStill.src = thumb;
+          const portrait = new Image();
+          const epoch = hoverSeqEpoch;
+          portrait.fetchPriority = 'high';
+          portrait.onload = () => {
+            if (epoch === hoverSeqEpoch && wpcStill.getAttribute('src') === thumb) wpcStill.src = stIn.src;
+          };
+          portrait.src = stIn.src;
+        } else {
+          wpcStill.src = stIn.src;
+        }
+      }
       wpcStill.classList.add('visible');
     }
-    clearTimeout(mobileVidLoadTimer);
-    if (rd.video) {
+    if (rd.video && autoPlay) {
       const loadRoundVideo = () => {
-        if (wpcVideo.getAttribute('data-src') !== rd.video) {
-          wpcVideo.setAttribute('data-src', rd.video);
-          wpcVideo.src = rd.video;
+        const vidSrc = previewVideoSrc(rd.video);
+        if (wpcVideo.getAttribute('data-src') !== vidSrc) {
+          wpcVideo.setAttribute('data-src', vidSrc);
+          wpcVideo.src = vidSrc;
           wpcVideo.load();
         } else {
           try { wpcVideo.pause(); wpcVideo.currentTime = 0; } catch (_) {}
         }
       };
-      if (isMobileSplit()) {
-        // Wait until wpcStill portrait image has painted so images get 100% bandwidth priority over MP4 video
-        const queueVideo = () => { mobileVidLoadTimer = setTimeout(loadRoundVideo, 120); };
-        if (wpcStill.complete && wpcStill.naturalWidth > 0) {
-          queueVideo();
-        } else {
-          wpcStill.addEventListener('load', queueVideo, { once: true });
-          mobileVidLoadTimer = setTimeout(loadRoundVideo, 600);
-        }
+      if (isMobileSplit() && part !== 'simulator') {
+        mobileVidLoadTimer = setTimeout(loadRoundVideo, 120);
       } else {
         loadRoundVideo();
       }
@@ -920,14 +817,26 @@
 
     populateWpcFilmCells(rd, false, (f, fi) => inspectManualCandidate(rd, f, fi));
 
+    const displayedState = autoPlay || part === 'planner' ? stateInIdx : stateOutIdx;
     hoverEvoBtns.forEach((eb, ei) => {
-      eb.classList.toggle('is-unlocked', ei <= (autoPlay ? stateInIdx : stateOutIdx));
-      eb.classList.toggle('is-current', ei === (autoPlay ? stateInIdx : stateOutIdx));
+      eb.classList.toggle('is-unlocked', ei <= displayedState);
+      eb.classList.toggle('is-current', ei === displayedState);
     });
 
-    setActiveMapRigAdapter(adId, `R${rd.round} · ${rd.step_short} → ${rd.accepted ? rd.selected_label + ' ★' : 'F0 ✕'}`);
+    setActiveMapRigAdapter(adId, `R${rd.round} · ${rd.step_short}`);
 
-    if (!autoPlay || reducedMotion.matches) {
+    if (part === 'simulator') {
+      hoverStepStartMs -= planningTime(rd);
+    } else if (autoPlay || part === 'planner') {
+      setPreviewRole('planner');
+      wpcCoachAvatar.innerHTML = iconHtml('planner');
+      wpcCoachKicker.textContent = `R${rd.round} · ${adapterDisplayName(adId, rd.adapter_label)}`;
+      wpcCoachLine.title = rd.planner_diag || humanizeRoundAction(rd);
+      wpcCoachLine.textContent = autoPlay ? '' : wpcCoachLine.title;
+      if (autoPlay) wpcCoachLine.replaceChildren(document.createTextNode(''), h('span', 'wpc-cursor'));
+      wpcPhaseBadge.className = 'wpc-phase-badge';
+      wpcPhaseBadge.innerHTML = `${iconHtml(adId || 'planner')}<span>R${rd.round} · ${rd.step_short}</span>`;
+    } else {
       // Static settled inspection state of this round
       if (rd.refined) populateWpcFilmCells(rd, true, (f, fi) => inspectManualCandidate(rd, f, fi));
       applyRoundLockedVisuals(rd, states, stateOutIdx, false);
@@ -935,12 +844,16 @@
   }
 
   function inspectManualCandidate(rd, fObj, colIdx) {
+    pausedAt = 0;
     hoverAutoPlay = false;
     cancelAnimationFrame(hoverSeqRaf);
     syncWpcPlayUi();
     try { wpcVideo.pause(); } catch (_) {}
     wpcStill.src = fObj.src_hi || fObj.src;
     wpcStill.classList.add('visible');
+    wpcStage.classList.remove('is-locked', 'is-rejected');
+    wpcPhaseBadge.className = 'wpc-phase-badge';
+    wpcPhaseBadge.textContent = fObj.chosen ? 'Selected frame' : 'Candidate';
     const fNum = fObj.frame_index ?? 0;
     const pct = Math.round((fNum / 38) * 100);
     wpcFrameCounter.textContent = `${fObj.label} (${pct}%)`;
@@ -951,10 +864,11 @@
       c.el.classList.toggle('is-winner', ci === colIdx);
       c.el.classList.toggle('is-dimmed', ci !== colIdx);
     });
-    wpcCoach.dataset.role = 'selector';
+    setPreviewRole('selector');
     wpcCoachAvatar.innerHTML = iconHtml('selector');
-    wpcCoachKicker.textContent = `Inspecting Candidate ${fObj.label} (${pct}% Action Extent)`;
+    wpcCoachKicker.textContent = `Inspecting ${fObj.label} · ${pct}% extent`;
     wpcCoachLine.textContent = fObj.raw_note || `${fObj.label}: ${fObj.tag || ''}`;
+    wpcCoachLine.title = wpcCoachLine.textContent;
     wpcHoldToast.textContent = fObj.chosen && rd.accepted
       ? `★ “Hold there!” · ${fObj.label} (${fObj.tag || 'Sweet spot'})`
       : `${fObj.label} · ${fObj.tag || 'Candidate'}`;
@@ -971,7 +885,7 @@
       wpcStill.src = chosenObj.src_hi || chosenObj.src;
       wpcStill.classList.add('visible');
     }
-    if (fireShutter) fireWpcShutter();
+    if (fireShutter && !reducedMotion.matches) fireWpcShutter();
 
     const winIdx = hoverFilmCells.findIndex(c => c.frame.chosen || c.frame.frame_index === rd.selected_frame_idx);
     const lockCol = winIdx >= 0 ? winIdx : 0;
@@ -992,12 +906,12 @@
       wpcPhaseBadge.innerHTML = `${iconHtml(adId || 'selector')}<span>★ Locked · ${rd.selected_label}</span>`;
       wpcFrameCounter.textContent = `${rd.selected_label} (${pct}%)`;
       wpcExtentFill.style.setProperty('--ext-pct', `${pct}%`);
-      wpcCoach.dataset.role = 'selector';
+      setPreviewRole('selector');
       wpcCoachAvatar.innerHTML = iconHtml('selector');
-      wpcCoachKicker.textContent = rd.refined
-        ? `Step 3 · Refined [${rd.refine_bracket[0]}–${rd.refine_bracket[1]}] → Commit S${stateOutIdx}`
-        : `Step 3 · Visual Selector → Commit S${stateOutIdx}`;
-      wpcCoachLine.textContent = `“Hold there!” Locked ${rd.selected_label} (${pct}% extent) — ${humanizeRoundAction(rd)}`;
+      setActiveMapRigAdapter(adId, `R${rd.round} · ${rd.step_short} → ${rd.selected_label}`);
+      wpcCoachKicker.textContent = `R${rd.round} · ${rd.refined ? 'Refined' : 'Selected'} ${rd.selected_label} → S${stateOutIdx}`;
+      wpcCoachLine.textContent = rd.verdict_body || `Selected ${rd.selected_label} (${pct}% extent) — ${humanizeRoundAction(rd)}`;
+      wpcCoachLine.title = wpcCoachLine.textContent;
       wpcHoldToast.textContent = rd.refined
         ? `★ “Hold there!” · Refined ${rd.selected_label} → S${stateOutIdx}`
         : `★ “Hold there!” · Locked ${rd.selected_label} → S${stateOutIdx}`;
@@ -1009,7 +923,7 @@
       wpcPhaseBadge.innerHTML = `<span>✕ Rejected → Keep F0</span>`;
       wpcFrameCounter.textContent = 'F00 Kept';
       wpcExtentFill.style.setProperty('--ext-pct', '0%');
-      wpcCoach.dataset.role = 'rejected';
+      setPreviewRole('rejected');
       wpcCoachAvatar.innerHTML = iconHtml('selector');
       wpcCoachKicker.textContent = 'Closed-Loop Guard · Stalled Edit Rejected';
       wpcCoachLine.textContent = 'Selector rejects non-improving rollout → keeps S' + stateOutIdx + ' & replans.';
@@ -1024,14 +938,14 @@
   }
 
   function tickHoverSequencer(now) {
-    if (!hoverAutoPlay || hoveredIdx < 0 || reducedMotion.matches) return;
+    if (!hoverAutoPlay || hoveredIdx < 0) return;
     const myEpoch = hoverSeqEpoch;
     const z = ZONES[hoveredIdx];
     if (!z || !z.run) return;
     const simRounds = (z.run.rounds || []).filter(r => !r.is_stop);
     const states = z.run.states || [];
     const isStop = hoverStepIdx === simRounds.length;
-    const elapsed = now - hoverStepStartMs;
+    let elapsed = now - hoverStepStartMs;
 
     if (isStop) {
       const stopDur = 2200;
@@ -1047,16 +961,27 @@
 
     const rd = simRounds[hoverStepIdx];
     const adId = inferAdapterId(rd);
-    const adName = adapterDisplayName(adId, rd.adapter_label);
     const dirText = humanizeRoundAction(rd);
     const stateOutIdx = Math.min(states.length - 1, Math.max(0, rd.state_out ?? (rd.state_in || 0)));
 
     // Timing profile (ms): crisp 3-beat Planner -> 39-Frame Rollout -> 35mm Gliding Selector & Shutter Lock
-    const tPlanEnd = rd.accepted ? 720 : 420;
-    const tSimEnd = rd.accepted ? 2120 : 1120;
-    const tSwapFine = (rd.accepted && rd.refined) ? 2760 : tSimEnd;
-    const tLockAt = rd.accepted ? (rd.refined ? 3380 : 2820) : 1320;
-    const tTotal = rd.accepted ? (rd.refined ? 4300 : 3680) : 2000;
+    const tPlanEnd = planningTime(rd);
+    const tSimEnd = tPlanEnd + 1000 * 39 / 24;
+    const tSwapFine = tSimEnd + (rd.accepted && rd.refined ? 640 : 0);
+    const tLockAt = tSwapFine + (rd.refined ? 620 : 700);
+    const tTotal = tLockAt + 1000;
+
+    if (elapsed >= tPlanEnd && videoPhase !== 'done') {
+      // Let the media clock drive this beat. Buffering must not consume
+      // frames or trigger the selector before the last frame is displayed.
+      if (!rd.video || videoPhase === 'failed' || (videoPhase === 'playing' && (wpcVideo.ended || wpcVideo.error))) {
+        videoPhase = 'done';
+        hoverStepStartMs = now - tSimEnd;
+        elapsed = tSimEnd;
+      } else {
+        elapsed = Math.min(tPlanEnd + wpcVideo.currentTime * 1000, tSimEnd - 1);
+      }
+    }
 
     if (hoverStepBtns[hoverStepIdx]) {
       hoverStepBtns[hoverStepIdx].style.setProperty('--step-p', Math.min(1, elapsed / tTotal).toFixed(3));
@@ -1066,40 +991,38 @@
       // BEAT 1: VLM Planner Single-Action Typewriter
       const p = Math.min(1, elapsed / (tPlanEnd * 0.86));
       const nChars = Math.max(1, Math.floor(dirText.length * p));
-      wpcCoach.dataset.role = 'planner';
-      wpcCoachAvatar.innerHTML = iconHtml('planner');
-      wpcCoachKicker.textContent = `Round ${rd.round} · Step 1 Planner → ${adName}`;
-      wpcCoachLine.innerHTML = '';
-      wpcCoachLine.append(document.createTextNode(dirText.slice(0, nChars)), h('span', 'wpc-cursor'));
-      wpcPhaseBadge.className = 'wpc-phase-badge';
-      wpcPhaseBadge.innerHTML = `${iconHtml(adId || 'planner')}<span>R${rd.round} · ${rd.step_short}</span>`;
+      if (wpcCoachLine.firstChild?.nodeType === Node.TEXT_NODE) {
+        wpcCoachLine.firstChild.data = dirText.slice(0, nChars);
+      }
     } else if (elapsed < tSimEnd) {
       // BEAT 2: 39-Frame Video Action Simulator Rollout
-      const simP = Math.min(1, (elapsed - tPlanEnd) / (tSimEnd - tPlanEnd));
-      if (wpcStill.classList.contains('visible')) {
-        wpcStill.classList.remove('visible');
-        wpcVideo.playbackRate = 1.05;
-        wpcVideo.play().catch(() => {});
+      if (videoPhase === 'idle') {
+        videoPhase = 'playing';
+        playPreview();
+        setPreviewRole('simulator');
+        wpcCoachAvatar.innerHTML = iconHtml('simulator');
+        wpcCoachKicker.textContent = `R${rd.round} · Video Simulator · 39 frames`;
+        wpcCoachLine.removeAttribute('title');
+        wpcCoachLine.textContent = `Simulating: ${dirText}`;
+        wpcPhaseBadge.className = 'wpc-phase-badge is-rolling';
+        wpcPhaseBadge.innerHTML = `${iconHtml(adId || 'simulator')}<span>● 39F · ${rd.step_short}</span>`;
       }
-      const fCur = (wpcVideo.duration && isFinite(wpcVideo.duration) && !wpcVideo.paused)
-        ? Math.min(38, Math.round((wpcVideo.currentTime / wpcVideo.duration) * 38))
-        : Math.min(38, Math.round(simP * 38));
+      if (wpcVideo.readyState >= 2 && !wpcVideo.paused) wpcStill.classList.remove('visible');
+      const fCur = Math.min(38, Math.floor(wpcVideo.currentTime * 24));
       const pct = Math.round((fCur / 38) * 100);
       wpcFrameCounter.textContent = `F${String(fCur).padStart(2, '0')}/38`;
       wpcExtentFill.style.setProperty('--ext-pct', `${pct}%`);
-      wpcCoach.dataset.role = 'simulator';
-      wpcCoachAvatar.innerHTML = iconHtml('simulator');
-      wpcCoachKicker.textContent = `Round ${rd.round} · Step 2 VDM Simulator (39 Frames)`;
-      wpcCoachLine.textContent = `Simulating: ${dirText}`;
-      wpcPhaseBadge.className = 'wpc-phase-badge is-rolling';
-      wpcPhaseBadge.innerHTML = `${iconHtml(adId || 'simulator')}<span>● 39F · ${rd.step_short}</span>`;
     } else if (elapsed < tLockAt) {
       // BEAT 3A: Gliding 35mm Sprocket Selector Scan (sweeps past overshoot -> pulls back to sweet spot!)
       try { if (!wpcVideo.paused) wpcVideo.pause(); } catch (_) {}
       wpcScanBracket.classList.add('visible');
       wpcScanBracket.classList.remove('is-locked');
-      wpcCoach.dataset.role = 'selector';
-      wpcCoachAvatar.innerHTML = iconHtml('selector');
+      if (wpcCoach.dataset.role !== 'selector') {
+        setPreviewRole('selector');
+        wpcCoachAvatar.innerHTML = iconHtml('selector');
+        wpcPhaseBadge.className = 'wpc-phase-badge';
+        wpcPhaseBadge.textContent = 'Selecting';
+      }
 
       if (rd.accepted && rd.refined && elapsed >= tSwapFine && !hoverShownFine) {
         populateWpcFilmCells(rd, true, (f, fi) => inspectManualCandidate(rd, f, fi));
@@ -1109,8 +1032,8 @@
         const subP = Math.min(1, (elapsed - tSimEnd) / Math.max(1, tSwapFine - tSimEnd));
         const col = subP < 0.7 ? (subP / 0.7) * 3.4 : 3.4 - ((subP - 0.7) / 0.3) * 1.9;
         wpcScanBracket.style.setProperty('--scan-col', col.toFixed(2));
-        wpcCoachKicker.textContent = `Round ${rd.round} · Stage 1 Coarse Scan`;
-        wpcCoachLine.textContent = `End frames overshoot → zooming into [F${rd.refine_bracket[0]}–F${rd.refine_bracket[1]}] (0 extra runs)…`;
+        wpcCoachKicker.textContent = `R${rd.round} · VLM Selector · Coarse scan`;
+        wpcCoachLine.textContent = `Comparing five candidates, then checking F${rd.refine_bracket[0]}–F${rd.refine_bracket[1]} in the same video.`;
       } else {
         const scanStart = (rd.accepted && rd.refined) ? tSwapFine : tSimEnd;
         const subP = Math.min(1, (elapsed - scanStart) / Math.max(1, tLockAt - scanStart));
@@ -1129,9 +1052,9 @@
           wpcExtentFill.style.setProperty('--ext-pct', `${Math.round((fNum / 38) * 100)}%`);
         }
         wpcCoachKicker.textContent = rd.refined
-          ? `Round ${rd.round} · Stage 2 Fine Sub-Interval [F${rd.refine_bracket[0]}–F${rd.refine_bracket[1]}]`
-          : `Round ${rd.round} · Step 3 Visual Selector Scanning`;
-        wpcCoachLine.textContent = 'Evaluating action extent across 35mm candidate strip…';
+          ? `R${rd.round} · VLM Selector · F${rd.refine_bracket[0]}–F${rd.refine_bracket[1]}`
+          : `R${rd.round} · VLM Selector · Coarse scan`;
+        wpcCoachLine.textContent = 'Comparing how far to take the action across five frames…';
       }
     } else if (elapsed < tTotal) {
       // BEAT 3B: "Hold there!" Shutter Lock & Commit S_out
@@ -1173,14 +1096,15 @@
       const pillText = compactStepper
         ? (rd.accepted ? `R${rd.round} ${cleanShort}` : `R${rd.round} ✕`)
         : `R${rd.round} ${cleanShort} · ${rd.accepted ? rd.selected_label : '✕'}`;
-      btn.innerHTML = `${iconHtml(adId || 'simulator')}<span>${pillText}</span>`;
+      btn.innerHTML = `${iconHtml(adId || 'simulator')}<span class="round-name">${pillText}</span>`;
+      btn.append(h('span', 'round-short', cleanShort));
       btn.title = `Round ${rd.round}: ${humanizeRoundAction(rd)} → ${rd.accepted ? rd.selected_label : 'Rejected (Keep F0)'}`;
       btn.addEventListener('click', e => {
         e.stopPropagation();
         cancelAnimationFrame(hoverSeqRaf);
         hoverSeqEpoch++;
         mountHoverStep(idx, ri, { autoPlay: true });
-        if (!reducedMotion.matches) hoverSeqRaf = requestAnimationFrame(tickHoverSequencer);
+        hoverSeqRaf = requestAnimationFrame(tickHoverSequencer);
       });
       wpcStepper.append(btn);
       hoverStepBtns.push(btn);
@@ -1214,12 +1138,18 @@
 
       const previewState = e => {
         e.stopPropagation();
+        pausedAt = 0;
         hoverAutoPlay = false;
         cancelAnimationFrame(hoverSeqRaf);
         syncWpcPlayUi();
         try { wpcVideo.pause(); } catch (_) {}
         wpcStill.src = st.src;
         wpcStill.classList.add('visible');
+        wpcStage.classList.remove('is-locked', 'is-rejected');
+        wpcPhaseBadge.className = 'wpc-phase-badge';
+        wpcPhaseBadge.textContent = si === 0 ? 'Input' : 'Committed';
+        wpcFrameCounter.textContent = st.short_label;
+        wpcExtentFill.style.setProperty('--ext-pct', '0%');
         wpcHoldToast.textContent = `${st.short_label} · ${st.note || st.label}`;
         wpcHoldToast.classList.remove('is-rejected');
         wpcHoldToast.classList.add('visible');
@@ -1231,19 +1161,38 @@
     });
   }
 
+  previewCardEl.querySelector('.decision-loop').addEventListener('click', event => {
+    const part = event.target.closest('button')?.dataset.part;
+    if (!part || hoveredIdx < 0) return;
+    cancelAnimationFrame(hoverSeqRaf);
+    hoverSeqEpoch++;
+    const step = part === 'planner' ? hoverStepIdx : Math.min(hoverStepIdx, hoverStepBtns.length - 2);
+    const autoPlay = part === 'simulator';
+    mountHoverStep(hoveredIdx, step, { autoPlay, part });
+    if (autoPlay) hoverSeqRaf = requestAnimationFrame(tickHoverSequencer);
+    updateLeaderLine();
+  });
+
   wpcPlayBtn?.addEventListener('click', e => {
     e.stopPropagation();
     if (hoveredIdx < 0) return;
     hoverAutoPlay = !hoverAutoPlay;
-    syncWpcPlayUi();
     cancelAnimationFrame(hoverSeqRaf);
     hoverSeqEpoch++;
     if (hoverAutoPlay) {
-      mountHoverStep(hoveredIdx, hoverStepIdx, { autoPlay: true });
-      if (!reducedMotion.matches) hoverSeqRaf = requestAnimationFrame(tickHoverSequencer);
+      if (pausedAt) {
+        hoverStepStartMs += performance.now() - pausedAt;
+        pausedAt = 0;
+        if (wpcCoach.dataset.role === 'simulator') playPreview();
+      } else {
+        mountHoverStep(hoveredIdx, hoverStepIdx, { autoPlay: true });
+      }
+      hoverSeqRaf = requestAnimationFrame(tickHoverSequencer);
     } else {
-      try { wpcVideo.pause(); } catch (_) {}
+      pausedAt = performance.now();
+      wpcVideo.pause();
     }
+    syncWpcPlayUi();
   });
 
   wpcStage?.addEventListener('click', () => {
@@ -1251,6 +1200,7 @@
   });
 
   previewCardEl?.addEventListener('pointerenter', () => {
+    cancelIntent();
     clearTimeout(hoverCloseTimer);
   });
   previewCardEl?.addEventListener('pointerleave', e => {
@@ -1262,27 +1212,23 @@
   });
 
   function activateHoverZone(idx) {
+    cancelIntent();
     clearTimeout(hoverCloseTimer);
     const z = ZONES[idx];
-    if (!z || !z.run) return;
+    if (!z || !z.run || modalEl.open || coverEl.classList.contains('is-hidden')) return;
+    if (nodesEl.inert) showArtworkOnly(false);
 
     const changed = hoveredIdx !== idx;
     hoveredIdx = idx;
     coverEl.dataset.hasHover = 'true';
+    coverEl.dataset.focus = idx;
 
-    nodeEls.forEach((n, i) => n.classList.toggle('is-active', i === idx));
+    syncSceneButtons(idx);
     rigGroups.forEach((g, i) => {
       g.classList.toggle('is-active', i === idx);
       if (i !== idx) delete g.dataset.liveAdapter;
     });
-    dockEls.forEach((d, i) => d.classList.toggle('is-active', i === idx));
-    if (isMobileSplit() && dockEl && dockEls[idx]) {
-      const dEl = dockEls[idx];
-      const targetLeft = dEl.offsetLeft - (dockEl.clientWidth - dEl.offsetWidth) * 0.5;
-      dockEl.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
-    }
-
-    previewCardEl.dataset.side = 'right';
+    previewCardEl.dataset.side = z.subj_x < 50 ? 'right' : 'left';
     previewCardEl.style.borderColor = `${z.accent}88`;
     wpcTrack.textContent = z.track === 'targeted' ? 'Targeted' : 'Open-Ended';
     wpcTrack.className = `wpc-track ${z.track}`;
@@ -1290,8 +1236,6 @@
     wpcTitle.textContent = `${z.num} · ${z.zone_title}`;
 
     previewCardEl.classList.add('is-open');
-    updateHoverPanTarget(idx);
-    if (!parallaxRaf) parallaxRaf = requestAnimationFrame(tickParallax);
 
     if (changed) {
       cancelAnimationFrame(hoverSeqRaf);
@@ -1302,182 +1246,94 @@
         hoverSeqRaf = requestAnimationFrame(tickHoverSequencer);
       }
     }
-    requestAnimationFrame(updateLeaderLine);
+    requestAnimationFrame(() => {
+      if (hoveredIdx !== idx) return;
+      updateLeaderLine();
+      if (isMobileSplit() && previewCardEl.getBoundingClientRect().bottom > coverEl.clientHeight) {
+        previewCardEl.scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+      }
+    });
   }
 
-  let lastClientX = -999, lastClientY = -999;
   let movingTowardCardUntil = 0;
-  window.addEventListener('pointermove', e => {
-    if (hoveredIdx >= 0 && lastClientX >= 0 && e.clientX > lastClientX + 1.5) {
-      movingTowardCardUntil = performance.now() + 420;
+  function syncSceneButtons(selected) {
+    for (const buttons of [nodeEls, dockEls]) {
+      buttons.forEach((button, index) => {
+        button.classList.toggle('is-active', index === selected);
+        button.setAttribute('aria-expanded', String(index === selected));
+      });
     }
-    lastClientX = e.clientX;
-    lastClientY = e.clientY;
-  }, { passive: true });
+  }
 
-  function isPointerInsideHoverSafeZone() {
-    if (hoveredIdx < 0 || lastClientX < 0) return false;
-    const cardR = previewCardEl.getBoundingClientRect();
-    if (lastClientX >= cardR.left - 18 && lastClientX <= cardR.right + 18 &&
-        lastClientY >= cardR.top - 18 && lastClientY <= cardR.bottom + 18) {
-      return true;
-    }
-    const nodeEl = nodeEls[hoveredIdx];
-    if (nodeEl) {
-      const nr = nodeEl.getBoundingClientRect();
-      // Current panned position of active hotspot
-      if (lastClientX >= nr.left - 14 && lastClientX <= nr.right + 14 &&
-          lastClientY >= nr.top - 14 && lastClientY <= nr.bottom + 14) {
-        return true;
-      }
-      // Original unpanned position (so auto-panning left under a stationary pointer never drops hover)
-      const unpannedLeft = nr.left - hoverPanCurX;
-      const unpannedRight = nr.right - hoverPanCurX;
-      if (lastClientX >= unpannedLeft - 14 && lastClientX <= unpannedRight + 14 &&
-          lastClientY >= nr.top - 14 && lastClientY <= nr.bottom + 14) {
-        return true;
-      }
-      // Transit corridor toward right-docked card while actively moving rightward
-      if (performance.now() < movingTowardCardUntil &&
-          lastClientX >= nr.left && lastClientX <= cardR.right &&
-          lastClientY >= Math.min(nr.top, cardR.top) - 24 &&
-          lastClientY <= Math.max(nr.bottom, cardR.bottom) + 24) {
-        return true;
-      }
-    }
-    const dockBtn = dockEls[hoveredIdx];
-    if (dockBtn) {
-      const dr = dockBtn.getBoundingClientRect();
-      if (lastClientX >= dr.left - 6 && lastClientX <= dr.right + 6 &&
-          lastClientY >= dr.top - 6 && lastClientY <= dr.bottom + 6) {
-        return true;
-      }
-    }
-    return false;
+  function cancelIntent() {
+    clearTimeout(hoverIntentTimer);
+    hoverIntentTimer = 0;
   }
 
   function scheduleClearHover() {
-    if (isMobileSplit()) return;
+    if (isMobileSplit() || coarsePointer.matches || hoveredIdx < 0) return;
     clearTimeout(hoverCloseTimer);
     hoverCloseTimer = setTimeout(() => {
-      if (isPointerInsideHoverSafeZone()) {
-        scheduleClearHover();
-        return;
-      }
-      clearHoverPreview();
-    }, 340);
+      if (previewCardEl.matches(':hover, :focus-within') || nodeEls[hoveredIdx]?.matches(':hover')) return;
+      if (performance.now() < movingTowardCardUntil) scheduleClearHover();
+      else clearHoverPreview();
+    }, 300);
   }
 
   function clearHoverPreview() {
+    cancelIntent();
     clearTimeout(hoverCloseTimer);
+    clearTimeout(mobileVidLoadTimer);
+    clearTimeout(inspectTimer);
     cancelAnimationFrame(hoverSeqRaf);
     hoverSeqEpoch++;
-    try { wpcVideo?.pause(); } catch (_) {}
+    wpcVideo.pause();
+    if (wpcVideo.networkState === HTMLMediaElement.NETWORK_LOADING) {
+      wpcVideo.removeAttribute('src');
+      wpcVideo.removeAttribute('data-src');
+      wpcVideo.load();
+    }
     hoveredIdx = -1;
+    movingTowardCardUntil = 0;
     hoverLiveMapTag = '';
-    hoverPanTargetX = 0;
-    if (!parallaxRaf) parallaxRaf = requestAnimationFrame(tickParallax);
     delete coverEl.dataset.hasHover;
-    nodeEls.forEach(n => n.classList.remove('is-active'));
-    rigGroups.forEach(g => {
-      g.classList.remove('is-active');
-      delete g.dataset.liveAdapter;
+    delete coverEl.dataset.focus;
+    syncSceneButtons(-1);
+    rigGroups.forEach(rig => {
+      rig.classList.remove('is-active');
+      delete rig.dataset.liveAdapter;
     });
-    dockEls.forEach(d => d.classList.remove('is-active'));
     previewCardEl.classList.remove('is-open');
-    if (leaderSvgEl) leaderSvgEl.replaceChildren();
+    if (isMobileSplit()) coverEl.scrollTop = 0;
+    leaderSvgEl.replaceChildren();
   }
 
-  /* ---------- Gentle Desktop Parallax, Smart Right-Card Pan & Drag-to-Pan ---------- */
-  function centerViewportIfOverflow() {
-    if (!viewportEl || !artboardEl || window.innerWidth > 900) return;
-    const extraX = viewportEl.scrollWidth - viewportEl.clientWidth;
-    if (extraX > 4) viewportEl.scrollLeft = extraX * 0.46;
+  function showArtworkOnly(clean) {
+    if (clean) clearHoverPreview();
+    coverEl.classList.toggle('clean-view', clean);
+    nodesEl.inert = clean;
+    cleanButton.setAttribute('aria-pressed', String(clean));
+    cleanButton.title = clean ? 'Show scene labels' : 'Hide scene labels';
+    cleanButton.setAttribute('aria-label', cleanButton.title);
   }
 
-  let parallaxTargetX = 0, parallaxTargetY = 0;
-  let parallaxCurX = 0, parallaxCurY = 0;
-  let hoverPanTargetX = 0, hoverPanCurX = 0;
-  let parallaxRaf = 0;
-
-  function updateHoverPanTarget(idx) {
-    if (idx < 0 || window.innerWidth <= 900 || !artboardEl) {
-      hoverPanTargetX = 0;
-      return;
-    }
-    const z = ZONES[idx];
-    const artW = artboardEl.offsetWidth || window.innerWidth;
-    const baseLeft = artboardEl.offsetLeft;
-    const maxPct = Math.max(z.subj_x || 0, z.cam_x || 0) + (z.box_w || 14) * 0.42;
-    const unpannedRightX = baseLeft + (maxPct / 100) * artW;
-    const cardLeft = window.innerWidth - 20 - Math.min(552, window.innerWidth - 32);
-    const desiredMaxX = cardLeft - 38;
-    hoverPanTargetX = unpannedRightX > desiredMaxX ? (desiredMaxX - unpannedRightX) : 0;
-  }
-
-  function tickParallax() {
-    parallaxRaf = 0;
-    parallaxCurX += (parallaxTargetX - parallaxCurX) * 0.14;
-    parallaxCurY += (parallaxTargetY - parallaxCurY) * 0.14;
-    hoverPanCurX += (hoverPanTargetX - hoverPanCurX) * 0.16;
-    const totalX = parallaxCurX + hoverPanCurX;
-    // Snap translation to exact physical device pixels so GPU never bilinear-blurs 4K pixels
-    const dpr = window.devicePixelRatio || 1;
-    const qx = Math.round(totalX * dpr) / dpr;
-    const qy = Math.round(parallaxCurY * dpr) / dpr;
-    artboardEl.style.transform = (qx === 0 && qy === 0) ? '' : `translate(${qx}px, ${qy}px)`;
-    if (hoveredIdx >= 0) updateLeaderLine();
-    if (
-      Math.abs(parallaxTargetX - parallaxCurX) > 0.2 ||
-      Math.abs(parallaxTargetY - parallaxCurY) > 0.2 ||
-      Math.abs(hoverPanTargetX - hoverPanCurX) > 0.25
-    ) {
-      parallaxRaf = requestAnimationFrame(tickParallax);
-    }
-  }
-
-  coverEl.addEventListener('pointermove', e => {
-    if (isMobileSplit() || reducedMotion.matches || coarsePointer.matches || modalEl.open) return;
-    const nx = (e.clientX / Math.max(1, window.innerWidth)) - 0.5;
-    const ny = (e.clientY / Math.max(1, window.innerHeight)) - 0.5;
-    parallaxTargetX = -nx * 16;
-    parallaxTargetY = -ny * 10;
-    if (!parallaxRaf) parallaxRaf = requestAnimationFrame(tickParallax);
+  cleanButton.addEventListener('click', () => showArtworkOnly(!nodesEl.inert));
+  viewportEl.addEventListener('click', event => {
+    if (event.target.closest('button')) return;
+    if (nodesEl.inert) showArtworkOnly(false);
+    else if (hoveredIdx >= 0) clearHoverPreview();
   });
-
-  // Drag-to-pan on narrow screens where world-viewport overflows horizontally
-  let panDrag = null;
-  viewportEl?.addEventListener('pointerdown', e => {
-    if (isMobileSplit() || e.target.closest('button, a, .world-preview-card')) return;
-    if (coarsePointer.matches && hoveredIdx >= 0) clearHoverPreview();
-    panDrag = { x: e.clientX, scrollLeft: viewportEl.scrollLeft };
-  });
-  window.addEventListener('pointermove', e => {
-    if (!panDrag || !viewportEl) return;
-    viewportEl.scrollLeft = panDrag.scrollLeft - (e.clientX - panDrag.x);
-    if (hoveredIdx >= 0) updateLeaderLine();
-  });
-  window.addEventListener('pointerup', () => { panDrag = null; });
-  viewportEl?.addEventListener('scroll', () => {
-    if (hoveredIdx >= 0) updateLeaderLine();
+  viewportEl.addEventListener('pointermove', event => {
+    if (hoveredIdx < 0 || event.pointerType === 'touch' || isMobileSplit()) return;
+    const toward = previewCardEl.dataset.side === 'left' ? -event.movementX : event.movementX;
+    if (toward > 1) movingTowardCardUntil = performance.now() + 330;
   }, { passive: true });
-  window.addEventListener('resize', () => {
-    if (isMobileSplit()) {
-      parallaxTargetX = 0;
-      parallaxTargetY = 0;
-      hoverPanTargetX = 0;
-      artboardEl.style.transform = '';
-      if (document.body.classList.contains('in-studio-cover') && hoveredIdx < 0) {
-        activateHoverZone(1);
-      }
-      return;
-    }
-    if (hoveredIdx >= 0) {
-      updateHoverPanTarget(hoveredIdx);
-      if (!parallaxRaf) parallaxRaf = requestAnimationFrame(tickParallax);
-      updateLeaderLine();
-    }
+  previewCardEl.addEventListener('focusout', scheduleClearHover);
+  previewCardEl.addEventListener('transitionend', event => {
+    if (event.target === previewCardEl && event.propertyName === 'transform') updateLeaderLine();
   });
+  window.addEventListener('resize', updateLeaderLine);
+  if (window.ResizeObserver) new ResizeObserver(updateLeaderLine).observe(previewCardEl);
 
   /* ==========================================================================
      4. CANONICAL PROJECT-PAGE WALKTHROUGH STUDIO MODAL (1:1 WITH #sec-runs)
@@ -1594,22 +1450,23 @@
     if (!document.body.classList.contains('in-studio-cover')) return;
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      const next = hoveredIdx < 0 ? 1 : (hoveredIdx + 1) % ZONES.length;
+      const next = (hoveredIdx + 1) % ZONES.length;
       activateHoverZone(next);
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
       const prev = hoveredIdx <= 0 ? ZONES.length - 1 : hoveredIdx - 1;
       activateHoverZone(prev);
-    } else if (e.key === 'Enter' && hoveredIdx >= 0) {
+    } else if (e.key === 'Enter' && hoveredIdx >= 0 && !e.target.closest('button:not(.world-node):not(.dock-item), a')) {
       e.preventDefault();
       openStudioModal(hoveredIdx);
     } else if (e.key === 'Escape' && hoveredIdx >= 0) {
       clearHoverPreview();
+    } else if (e.key === 'Escape' && nodesEl.inert) {
+      showArtworkOnly(false);
     }
   });
 
   /* ---------- Initialize ---------- */
-  buildWorldScene();
   if (isDeepPaperHash(window.location.hash)) {
     enterPaperMode({ targetHash: window.location.hash, pushHistory: false });
   } else {

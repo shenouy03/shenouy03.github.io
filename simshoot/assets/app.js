@@ -12,6 +12,12 @@ function el(tag, cls, text) {
 function toThumbSrc(src) {
   return String(src || '').replace(/^(assets\/media\/(?:studio|img))\/([^/?#]+\.webp)/, '$1/th/$2');
 }
+const VIDEO_ASSET_VER = '20261213c1';
+function toVideoSrc(src) {
+  const s = String(src || '');
+  if (!s || s.includes('?')) return s;
+  return `${s}?v=${VIDEO_ASSET_VER}`;
+}
 function setCommandText(node, text) {
   const s = String(text || '');
   node.replaceChildren();
@@ -125,6 +131,7 @@ function initLoraSection() {
   const tabs = document.querySelector('#lora-tabs');
   const stage = document.querySelector('#lora-stage');
   const items = DATA.b1_adapters;
+  let comparisonObserver;
 
   function drawTabs() {
     tabs.replaceChildren();
@@ -177,7 +184,7 @@ function initLoraSection() {
     hOurs.append(el('strong', '', 'SimShoot (H3 + Action LoRA)'));
     const bOurs = el('div', 'media-card-body');
     const vOurs = el('video');
-    vOurs.src = c.lora_video; vOurs.loop = true; vOurs.muted = true; vOurs.playsInline = true; vOurs.preload = 'metadata';
+    vOurs.preload = 'none'; vOurs.src = toVideoSrc(c.lora_video); vOurs.loop = true; vOurs.muted = true; vOurs.playsInline = true;
     vOurs.title = 'Click to play or pause both rollouts';
     bOurs.append(vOurs);
     pOurs.append(hOurs, bOurs, el('div', 'media-card-foot', c.lora_note));
@@ -187,7 +194,7 @@ function initLoraSection() {
     hVan.append(el('strong', '', 'Native H3 (w/o LoRA)'));
     const bVan = el('div', 'media-card-body');
     const vVan = el('video');
-    vVan.src = c.vanilla_video; vVan.loop = true; vVan.muted = true; vVan.playsInline = true; vVan.preload = 'metadata';
+    vVan.preload = 'none'; vVan.src = toVideoSrc(c.vanilla_video); vVan.loop = true; vVan.muted = true; vVan.playsInline = true;
     vVan.title = 'Click to play or pause both rollouts';
     bVan.append(vVan);
     pVan.append(hVan, bVan, el('div', 'media-card-foot', c.vanilla_note));
@@ -240,7 +247,17 @@ function initLoraSection() {
         vVan.currentTime = vOurs.currentTime;
       }
     });
-    syncPlay();
+    // Only run the two decoders while this comparison is in view.
+    // Preserve a manual pause across scrolling and tab switches.
+    comparisonObserver?.disconnect();
+    if ('IntersectionObserver' in window) {
+      comparisonObserver = new IntersectionObserver(([entry]) => {
+        if (!grid.isConnected || !playing) return;
+        if (entry.isIntersecting) syncPlay();
+        else { vOurs.pause(); vVan.pause(); }
+      });
+      comparisonObserver.observe(grid);
+    } else syncPlay();
   }
 
   function drawAll() { drawTabs(); drawStage(); }
@@ -583,7 +600,7 @@ function initB3Section() {
         mediaMount.replaceChildren();
         if (showingVid && st.video) {
           const v = el('video');
-          v.src = st.video; v.controls = true; v.loop = true; v.autoplay = true; v.muted = true; v.playsInline = true;
+          v.src = toVideoSrc(st.video); v.controls = true; v.loop = true; v.autoplay = true; v.muted = true; v.playsInline = true;
           mediaMount.append(v);
         } else {
           const im = el('img');
@@ -1605,11 +1622,11 @@ function mountRunsStudio({
       const BASE_RATE = 0.5;
       const SLOW_RATE = 0.25;
       const vid = el('video');
-      vid.src = rd.video;
+      vid.preload = useViewportObserver && 'IntersectionObserver' in window ? 'none' : 'auto';
+      vid.src = toVideoSrc(rd.video);
       vid.muted = true;
       vid.loop = true;
       vid.playsInline = true;
-      vid.preload = 'auto';
       vid.defaultPlaybackRate = BASE_RATE;
       vid.playbackRate = BASE_RATE;
 
@@ -2331,6 +2348,7 @@ function mountRunsStudio({
           for (const ent of entries) {
             inViewport = ent.isIntersecting;
             if (ent.isIntersecting) {
+              vid.preload = 'auto';
               if (runAutoPlay) {
                 if (!autoStartedHere) runGuidedRound();
               } else if (!lockedStillFrame && !dragging) {
@@ -2487,8 +2505,9 @@ function activateAcademicPageLazyMount(targetHash = '') {
   academicLazyActivated = true;
 
   function checkSectionsNearViewport() {
-    const topFloor = -700;
-    const bottomCeil = window.innerHeight + 1100;
+    if (document.body.classList.contains('in-studio-cover')) return;
+    const topFloor = -320;
+    const bottomCeil = window.innerHeight + 420;
     for (const s of ACADEMIC_SECTIONS) {
       if (s.mounted) continue;
       const node = document.getElementById(s.targetId);

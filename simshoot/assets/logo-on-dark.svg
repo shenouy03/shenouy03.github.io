@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 202 56" width="202pt" height="56pt">
+  <title>SimShoot Official Logo (dark)</title>
+  <g id="n:emblem">
+    <rect x="13.66" y="8.24" width="7.81" height="3.07" rx="1.38" fill="#f1f5fb"/>
+    <rect x="6.58" y="12.45" width="48.83" height="37.50" rx="7.69" fill="#1b222e" stroke="#f1f5fb" stroke-width="3.15"/>
+    <circle cx="48.58" cy="19.95" r="2.47" fill="#f08546"/>
+    <path d="M 34.901 32.474 L 21.073 40.458 A 13.574 13.574 0 0 0 43.430 36.653 L 36.194 32.474 Q 35.547 32.101 34.901 32.474 Z" fill="#1cc99c"/>
+    <path d="M 27.946 33.941 L 27.946 17.974 A 13.574 13.574 0 0 0 20.063 39.239 L 27.299 35.061 Q 27.946 34.687 27.946 33.941 Z" fill="#5b97ff"/>
+    <path d="M 30.153 27.185 L 43.981 35.168 A 13.574 13.574 0 0 0 29.507 17.709 L 29.507 26.065 Q 29.507 26.811 30.153 27.185 Z" fill="#f08546"/>
+  </g>
+  <g id="n:wordmark">
+    <text x="66.50" y="42.20" font-family="Inter, 'TeX Gyre Heros', 'Helvetica Neue', Arial, sans-serif" font-size="30.00" letter-spacing="-1.08" fill="#f7f9fc"><tspan font-weight="700">Sim</tspan><tspan font-weight="400" fill="#c5d2e3">Shoot</tspan></text>
+  </g>
+</svg>

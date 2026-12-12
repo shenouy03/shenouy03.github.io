@@ -19,34 +19,62 @@
   <meta name="twitter:description" content="Aesthetic Portrait Reshooting with Video Action Simulators — interactive closed-loop reshooting with 7 single-action LoRA video adapters.">
   <meta name="twitter:image" content="https://shenouy03.github.io/simshoot/assets/media/og-preview.jpg">
   <link rel="icon" href="assets/media/favicon.png" type="image/png">
-  <link
-    rel="preload"
-    as="image"
-    type="image/webp"
-    href="assets/media/cover-world-25d-4k.webp?v=20261211p1"
-    media="(min-width: 901px)">
-  <link
-    rel="preload"
-    as="image"
-    type="image/webp"
-    href="assets/media/cover-world-25d-mobile.webp?v=20261211p1"
-    media="(max-width: 900px)">
-  <link rel="stylesheet" href="assets/katex/katex.min.css?v=20261211p1">
-  <link rel="stylesheet" href="assets/style.css?v=20261211p1">
-  <link rel="stylesheet" href="assets/project.css?v=20261211t1">
-  <link rel="stylesheet" href="assets/studio.css?v=20261211p1">
+  <template id="cover-picture">
+    <picture>
+      <source type="image/avif"
+        srcset="assets/coast-1152.avif 1152w, assets/coast-1792.avif 1792w,
+                assets/coast-2432.avif 2432w, assets/coast-3072.avif 3072w,
+                assets/coast-3840.avif 3840w, assets/coast-4864.avif 4864w"
+        sizes="(max-width: 900px) 141vw, max(100vw, min(248svh, max(133vw, min(154vw, 202svh))))">
+      <source media="(max-width: 900px)" type="image/webp" srcset="assets/coast-autumn-small.webp">
+      <img class="world-art-img" src="assets/coast-autumn.webp" width="4864" height="2736"
+        alt="Eight portrait shoots around a seaside café, an autumn woodland and a cliff path"
+        fetchpriority="high" decoding="async">
+    </picture>
+  </template>
   <script>
+    if (location.protocol !== 'file:') {
+      const font = document.createElement('link');
+      font.rel = 'preload';
+      font.as = 'font';
+      font.type = 'font/woff2';
+      font.href = 'assets/fonts/sans.woff2';
+      font.crossOrigin = 'anonymous';
+      document.head.append(font);
+    }
+    const coverSource = document.getElementById('cover-picture').content.querySelector('source');
+    if (navigator.connection?.saveData || /^(slow-)?2g$/.test(navigator.connection?.effectiveType)) {
+      coverSource.srcset = 'assets/coast-1152.avif';
+    }
     if (!/^#(top|paper|sec-)/.test(window.location.hash)) {
       document.documentElement.classList.add('in-studio-cover');
+      // Use the same candidates as the picture so there is only one download.
+      const link = document.createElement('link');
+      if ('imageSrcset' in link) {
+        link.rel = 'preload';
+        link.as = 'image';
+        link.type = coverSource.type;
+        link.imageSrcset = coverSource.srcset;
+        link.imageSizes = coverSource.sizes;
+        link.fetchPriority = 'high';
+        document.head.append(link);
+      }
     }
   </script>
-  <script src="assets/katex/katex.min.js?v=20261211p1" defer></script>
-  <script src="assets/katex/auto-render.min.js?v=20261211p1" defer></script>
+  <link rel="stylesheet" href="assets/style.css?v=20261211p1">
+  <link rel="stylesheet" href="assets/project.css?v=20261211t1">
+  <link rel="stylesheet" href="assets/studio.css?v=breeze2">
+  <link rel="stylesheet" href="assets/overview.css?v=coast3">
   <script src="assets/data.js?v=20261211p1" defer></script>
-  <script src="assets/app.js?v=20261211p1" defer></script>
-  <script src="assets/project.js?v=20261211t1" defer></script>
+  <script src="assets/app.js?v=coast3" defer></script>
+  <script src="assets/project.js?v=coast3" defer></script>
   <script src="assets/studio-data.js?v=20261211p1" defer></script>
-  <script src="assets/studio.js?v=20261211p2" defer></script>
+  <script src="assets/camera-poses.js?v=breeze2" defer></script>
+  <script src="assets/studio.js?v=coast3" defer></script>
+  <script src="assets/tide.js?v=breeze2" defer></script>
+  <script src="assets/breeze.js?v=breeze2" defer></script>
+  <script src="assets/autumn-air.js?v=breeze2" defer></script>
+  <script src="assets/daylight.js?v=coast3" defer></script>
 </head>
 <body>
   <script>
@@ -61,26 +89,6 @@
   <section class="studio-cover" id="studio-cover" aria-label="SimShoot Interactive Cover">
     <div class="world-viewport" id="world-viewport">
       <div class="world-artboard" id="world-artboard">
-        <picture>
-          <source
-            media="(max-width: 900px)"
-            type="image/webp"
-            srcset="assets/media/cover-world-25d-mobile.webp?v=20261211p1">
-          <source
-            media="(min-width: 901px)"
-            type="image/webp"
-            srcset="assets/media/cover-world-25d-4k.webp?v=20261211p1">
-          <img
-            class="world-art-img"
-            src="assets/media/cover-world-25d-mobile.webp?v=20261211p1"
-            width="3840"
-            height="2160"
-            alt="SimShoot interactive cover connecting 8 real AesReShot-Eval portrait shoots"
-            fetchpriority="high"
-            decoding="async">
-        </picture>
-        <div class="world-vignette" aria-hidden="true"></div>
-
         <!-- Dynamic Vector Camera Frustums, Orbit Arcs, Aperture Rings & Lighting Cones -->
         <svg class="world-rig-svg" id="world-rig-svg" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"></svg>
 
@@ -97,47 +105,63 @@
       <!-- Upper-Center Minimalist Brand & Entry Card -->
       <div class="hud-brand">
         <div class="hud-brand-top">
-          <img class="hud-logo" src="assets/media/simshoot-logo.svg?v=20261211p1" alt="SimShoot" decoding="async">
+          <picture>
+            <source media="(min-width: 901px)" srcset="assets/logo-on-dark.svg">
+            <img class="hud-logo" src="assets/media/simshoot-logo.svg?v=20261211p1" alt="SimShoot" decoding="async">
+          </picture>
         </div>
         <h2 class="hud-title">Edit the <span>Shoot</span>, Not the Shot</h2>
         <p class="hud-sub">Aesthetic Portrait Reshooting with Video Action Simulators</p>
         <div class="hud-actions">
           <button type="button" class="hud-btn-more" id="btn-enter-paper">
-            <span>More &middot; Full Paper &amp; Page</span>
+            <span>Paper &amp; Project</span>
             <span aria-hidden="true">&rarr;</span>
           </button>
         </div>
         <p class="hud-hint">
           <span class="hud-hint-dot" aria-hidden="true"></span>
-          <span class="hint-desktop">Hover to preview &middot; Click any scene to explore</span>
-          <span class="hint-mobile">Tap any scene to preview &middot; Tap again for full studio</span>
+          <span class="hint-desktop">Hover to preview &middot; Click a scene for the full walkthrough</span>
+          <span class="hint-mobile">Tap to preview &middot; Tap again for the full walkthrough</span>
         </p>
+      </div>
+      <div class="scene-tools">
+        <button type="button" id="clean-view" aria-pressed="false" title="Hide scene labels" aria-label="Hide scene labels">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="3.7"/></svg>
+        </button>
+        <button type="button" id="scene-motion" title="Pause scenery" aria-label="Pause scenery" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M9 5v14M15 5v14"/><path class="play" d="M8 5l11 7-11 7Z"/></svg>
+        </button>
       </div>
 
       <!-- Unified Right-Docked Full-Portrait Live Action Sequencer Card -->
-      <aside class="world-preview-card" id="world-preview-card" data-side="right" aria-live="polite">
+      <aside class="world-preview-card" id="world-preview-card" data-side="right" aria-label="Photoshoot preview">
         <div class="wpc-head">
           <div class="wpc-head-main">
             <div class="wpc-meta">
               <span class="wpc-track targeted" id="wpc-track">Targeted</span>
               <span class="wpc-cid" id="wpc-cid">Case #01080</span>
-              <span class="wpc-live-dot" id="wpc-live-pill">LIVE ACTIONS</span>
+              <span class="wpc-live-dot" id="wpc-live-pill">REPLAY</span>
             </div>
             <h3 class="wpc-title" id="wpc-title">02 &middot; Rooftop Cafe Terrace</h3>
           </div>
           <div class="wpc-head-actions">
-            <button type="button" class="wpc-play-toggle" id="wpc-play-btn" title="Pause or resume live action rollout" aria-label="Pause or resume live action rollout">&#10074;&#10074;</button>
+            <button type="button" class="wpc-play-toggle" id="wpc-play-btn" title="Pause preview" aria-label="Pause preview">&#10074;&#10074;</button>
             <button type="button" class="wpc-close" id="wpc-close-btn" aria-label="Close preview">&times;</button>
           </div>
         </div>
 
         <!-- 1. Multi-Round Photoshoot Action Stepper (R1 -> R2 -> R3 -> Stop) -->
-        <div class="wpc-stepper" id="wpc-stepper" role="tablist" aria-label="Photoshoot editing actions"></div>
+        <div class="wpc-stepper" id="wpc-stepper" role="group" aria-label="Photoshoot editing actions"></div>
+        <div class="decision-loop" role="group" aria-label="Inspect a stage of this round">
+          <button type="button" data-part="planner" title="Read the plan for this round">VLM Planner</button><i aria-hidden="true">→</i>
+          <button type="button" data-part="simulator" title="Replay the simulation">Video Simulator</button><i aria-hidden="true">→</i>
+          <button type="button" data-part="selector" title="See why this frame was selected">VLM Selector</button>
+        </div>
 
         <!-- 2. Two-Column Full-Portrait Stage (Left: 100% Uncropped 768x1120 Frame | Right: Coach + 35mm Strip + State Chain) -->
         <div class="wpc-body-grid">
           <div class="wpc-stage" id="wpc-stage" title="Click to open full project-page walkthrough">
-            <video id="wpc-video" muted playsinline preload="metadata"></video>
+            <video id="wpc-video" muted playsinline preload="auto"></video>
             <img id="wpc-still" class="wpc-still" alt="Simulated photoshoot frame">
             <div class="wpc-shutter" id="wpc-shutter" aria-hidden="true"></div>
 
@@ -185,7 +209,7 @@
             <div class="wpc-evo" id="wpc-evo" aria-label="Committed photoshoot state progression"></div>
 
             <button type="button" class="wpc-open-btn" id="wpc-open-btn">
-              <span>Open Full Walkthrough Studio</span>
+              <span>Full walkthrough</span>
               <span aria-hidden="true">&#8599;</span>
             </button>
           </div>
@@ -291,7 +315,7 @@
     <div class="container narrow">
       <div class="video-frame">
         <video id="method-video" controls playsinline preload="none" data-paper-poster="assets/media/demo-poster.webp?v=20261211p1">
-          <source src="assets/media/simshoot-demonstration.mp4?v=20261211v4" type="video/mp4">
+          <source src="assets/media/simshoot-demonstration.mp4?v=20261213c1" type="video/mp4">
         </video>
       </div>
       <p class="section-desc" style="text-align:center;margin-top:14px;">

@@ -12,6 +12,26 @@
 
 (function () {
   /* ---------- 0. KaTeX Auto-Render Helper ---------- */
+  let mathRequested = false;
+  window.loadPaperMath = function () {
+    if (mathRequested) return;
+    mathRequested = true;
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = 'assets/katex/katex.min.css?v=20261211p1';
+    document.head.append(style);
+    // Fetch together but execute KaTeX before its auto-render extension.
+    for (const name of ['katex.min.js', 'auto-render.min.js']) {
+      const script = document.createElement('script');
+      script.async = false;
+      script.src = 'assets/katex/' + name + '?v=20261211p1';
+      if (name === 'auto-render.min.js') {
+        script.onload = () => renderTex(document.getElementById('academic-page-root'));
+      }
+      document.head.append(script);
+    }
+  };
+
   function renderTex(node) {
     if (typeof window.renderMathInElement !== 'function') return;
     window.renderMathInElement(node || document.body, {
@@ -536,7 +556,6 @@
   }
 
   function boot() {
-    renderTex(document.body);
     initStickyNav();
     initDatasetZoom();
     initResultsSection();
