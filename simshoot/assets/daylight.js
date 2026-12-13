@@ -24,7 +24,7 @@
   // even in a sandbox. No image fetch is needed when landing on the paper.
   async function loadField() {
     const script = document.createElement('script');
-    script.src = 'assets/coast-field.js?v=coast3';
+    script.src = 'assets/coast-field.js?v=coast6';
     await new Promise((resolve, reject) => {
       script.onload = resolve;
       script.onerror = reject;

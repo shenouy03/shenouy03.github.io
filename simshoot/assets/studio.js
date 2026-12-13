@@ -150,8 +150,14 @@
     if (artboardEl.querySelector('picture')) return;
     const content = document.getElementById('cover-picture').content;
     const fragment = document.importNode(content, true);
-    const art = fragment.querySelector('img');
-    art.addEventListener('load', () => artboardEl.classList.add('is-art-ready'), { once: true });
+    const art = fragment.querySelector('.world-art-img');
+    const poster = fragment.querySelector('.world-poster');
+    // The two images occupy exactly the same rectangle. Unlock the scene
+    // buttons on the first frame, and start scenery only at full resolution.
+    poster?.addEventListener('load', () => artboardEl.classList.add('has-cover'), { once: true });
+    art.addEventListener('load', () => {
+      artboardEl.classList.add('has-cover', 'is-art-ready');
+    }, { once: true });
     art.addEventListener('error', () => {
       // Also recover if a browser supports AVIF but this particular file fails.
       art.closest('picture')?.querySelector('source[type="image/avif"]')?.remove();

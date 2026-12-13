@@ -1,14 +1,6 @@
 .world-artboard { background: #58716a }
 body.in-studio-cover .academic-page-root { display: none }
-/* Paint the same composition while the responsive image decodes. */
-.in-studio-cover .world-artboard::before {
-  content: '';
-  position: absolute;
-  inset: -14%;
-  background: url('coast-first.webp') center / 100% 100% no-repeat;
-  pointer-events: none;
-}
-.world-artboard .world-art-img, .living-print, .coast-air {
+.world-artboard .world-poster, .world-artboard .world-art-img, .living-print, .coast-air {
   position: absolute;
   inset: -14%;
   width: 128%;

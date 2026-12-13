@@ -20,14 +20,20 @@
   <meta name="twitter:image" content="https://shenouy03.github.io/simshoot/assets/media/og-preview.jpg">
   <link rel="icon" href="assets/media/favicon.png" type="image/png">
   <template id="cover-picture">
+    <img class="world-poster" src="assets/coast-v2/coast-first.webp" width="896" height="504"
+      alt="" fetchpriority="high" decoding="async">
     <picture>
       <source type="image/avif"
-        srcset="assets/coast-1152.avif 1152w, assets/coast-1792.avif 1792w,
-                assets/coast-2432.avif 2432w, assets/coast-3072.avif 3072w,
-                assets/coast-3840.avif 3840w, assets/coast-4864.avif 4864w"
+        srcset="assets/coast-v2/coast-960.avif 960w, assets/coast-v2/coast-1152.avif 1152w,
+                assets/coast-v2/coast-1664.avif 1664w, assets/coast-v2/coast-1920.avif 1920w,
+                assets/coast-v2/coast-2560.avif 2560w, assets/coast-v2/coast-3072.avif 3072w,
+                assets/coast-v2/coast-3840.avif 3840w, assets/coast-v2/coast-4608.avif 4608w,
+                assets/coast-v2/coast-7680.avif 7680w"
         sizes="(max-width: 900px) 141vw, max(100vw, min(248svh, max(133vw, min(154vw, 202svh))))">
-      <source media="(max-width: 900px)" type="image/webp" srcset="assets/coast-autumn-small.webp">
-      <img class="world-art-img" src="assets/coast-autumn.webp" width="4864" height="2736"
+      <img class="world-art-img" src="assets/coast-v2/coast-1920.webp"
+        srcset="assets/coast-v2/coast-1152.webp 1152w, assets/coast-v2/coast-1920.webp 1920w,
+                assets/coast-v2/coast-3200.webp 3200w, assets/coast-v2/coast-5120.webp 5120w"
+        sizes="(max-width: 900px) 141vw, max(100vw, min(248svh, max(133vw, min(154vw, 202svh))))" width="7680" height="4320"
         alt="Eight portrait shoots around a seaside café, an autumn woodland and a cliff path"
         fetchpriority="high" decoding="async">
     </picture>
@@ -42,12 +48,30 @@
       font.crossOrigin = 'anonymous';
       document.head.append(font);
     }
-    const coverSource = document.getElementById('cover-picture').content.querySelector('source');
+    const coverContent = document.getElementById('cover-picture').content;
+    const coverSource = coverContent.querySelector('source');
+    const coverFallback = coverContent.querySelector('.world-art-img');
     if (navigator.connection?.saveData || /^(slow-)?2g$/.test(navigator.connection?.effectiveType)) {
-      coverSource.srcset = 'assets/coast-1152.avif';
+      coverSource.srcset = 'assets/coast-v2/coast-960.avif';
+      coverFallback.srcset = 'assets/coast-v2/coast-1152.webp';
+      coverContent.querySelector('.world-poster').remove();
+    } else if (navigator.connection?.effectiveType === '3g' &&
+               navigator.connection.downlink > 0 && navigator.connection.downlink < 0.8) {
+      // High latency alone can make a fast desktop connection report 3G.
+      coverSource.srcset = coverSource.srcset.split(',').filter(item => parseInt(item.trim().split(/\s+/)[1], 10) <= 2560).join(',');
+      coverFallback.srcset = 'assets/coast-v2/coast-1152.webp 1152w, assets/coast-v2/coast-1920.webp 1920w';
     }
     if (!/^#(top|paper|sec-)/.test(window.location.hash)) {
       document.documentElement.classList.add('in-studio-cover');
+      const poster = coverContent.querySelector('.world-poster');
+      if (poster) {
+        const first = document.createElement('link');
+        first.rel = 'preload';
+        first.as = 'image';
+        first.href = poster.getAttribute('src');
+        first.fetchPriority = 'high';
+        document.head.append(first);
+      }
       // Use the same candidates as the picture so there is only one download.
       const link = document.createElement('link');
       if ('imageSrcset' in link) {
@@ -63,18 +87,18 @@
   </script>
   <link rel="stylesheet" href="assets/style.css?v=20261211p1">
   <link rel="stylesheet" href="assets/project.css?v=20261211t1">
-  <link rel="stylesheet" href="assets/studio.css?v=breeze2">
-  <link rel="stylesheet" href="assets/overview.css?v=coast3">
+  <link rel="stylesheet" href="assets/studio.css?v=coast6">
+  <link rel="stylesheet" href="assets/overview.css?v=coast6">
   <script src="assets/data.js?v=20261211p1" defer></script>
   <script src="assets/app.js?v=coast3" defer></script>
   <script src="assets/project.js?v=coast3" defer></script>
   <script src="assets/studio-data.js?v=20261211p1" defer></script>
   <script src="assets/camera-poses.js?v=breeze2" defer></script>
-  <script src="assets/studio.js?v=coast3" defer></script>
+  <script src="assets/studio.js?v=coast6" defer></script>
   <script src="assets/tide.js?v=breeze2" defer></script>
   <script src="assets/breeze.js?v=breeze2" defer></script>
   <script src="assets/autumn-air.js?v=breeze2" defer></script>
-  <script src="assets/daylight.js?v=coast3" defer></script>
+  <script src="assets/daylight.js?v=coast6" defer></script>
 </head>
 <body>
   <script>

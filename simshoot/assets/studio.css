@@ -109,8 +109,8 @@ body.in-studio-cover #back-top {
 .world-nodes {
   transition: opacity 0.26s ease;
 }
-.world-artboard:not(.is-art-ready) .world-rig-svg,
-.world-artboard:not(.is-art-ready) .world-nodes {
+.world-artboard:not(.has-cover) .world-rig-svg,
+.world-artboard:not(.has-cover) .world-nodes {
   opacity: 0;
   pointer-events: none;
 }
