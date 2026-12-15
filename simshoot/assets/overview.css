@@ -51,7 +51,14 @@ body.in-studio-cover .academic-page-root { display: none }
 .scenery-paused .world-viewport * { animation-play-state: paused !important }
 .clean-view :is(.world-rig-svg, .world-nodes, .hud-hint) { opacity: 0; pointer-events: none }
 .rig-group { opacity: 1; filter: none }
-.rig-camera image { filter: drop-shadow(0 0 .8px #fff9) drop-shadow(0 1px 1px #121b2554) }
+.rig-camera image { filter: drop-shadow(0 0 .8px #fff9) drop-shadow(0 2px 3px #121b2548) }
+.rig-altitude { opacity: .62; transition: opacity .2s }
+.rig-stem-halo { stroke: #121b2544; stroke-width: 2.2; stroke-dasharray: 2.5 3.5; stroke-linecap: round }
+.rig-stem { stroke: #ffffffd6; stroke-width: 1.05; stroke-dasharray: 2.5 3.5; stroke-linecap: round }
+.rig-ground-dot { fill: currentColor; fill-opacity: .82; stroke: #ffffffd9; stroke-width: 1.1 }
+.rig-group.is-active .rig-altitude { opacity: .95 }
+.rig-group.is-active .rig-stem { stroke: currentColor; stroke-width: 1.35 }
+.rig-group.is-active .rig-ground-dot { fill-opacity: 1 }
 .rig-sight { opacity: .68; transition: opacity .2s; stroke-linecap: round; stroke-linejoin: round }
 .rig-sight .rig-cam-assembly { transform-box: view-box; transform-origin: 0 0 }
 .rig-sight path { fill: none; stroke: currentColor; stroke-width: 1.1 }

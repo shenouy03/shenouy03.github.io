@@ -278,42 +278,115 @@
   // the field of view can never pull the field away from the front of the lens.
   function addCamera(g, z, pose, sx, sy) {
     const { cx, cy, footX, footY, size } = pose;
-    const dir = Math.sign(sx - cx);
-    const dx = Math.abs(sx - cx);
-    const t = Math.min(.68, Math.max(.36, 1 - 29 / dx));
-    const x = (sx - cx) * t, y = (sy - cy) * t;
-    const h = Math.min(32, Math.hypot(x, y) * .61);
-    const w = Math.min(4.7, Math.abs(x) * .105);
-    const a = [x - dir*w, y - h], b = [x + dir*w, y - h*.78];
-    const c = [x + dir*w, y + h], d = [x - dir*w, y + h*.78];
+    const tx = pose.aimX ?? sx;
+    const ty = pose.aimY ?? sy;
+    const dir = Math.sign(tx - cx) || 1;
+    const vdx = tx - cx;
+    const vdy = ty - cy;
+    const dist = Math.hypot(vdx, vdy) || 1;
+    // Normalized, cohesive frustum depth that always stops cleanly before the subject.
+    const coneLen = Math.min(27, Math.max(17, Math.min(dist * 0.44, dist - 30)));
+    const t = coneLen / dist;
+    const x = vdx * t, y = vdy * t;
+
+    let corners;
+    if (pose.yaw != null && pose.pitch != null) {
+      const el = 27 * Math.PI / 180;
+      const turn = pose.yaw * Math.PI / 180;
+      const pitch = pose.pitch * Math.PI / 180;
+      const H = Math.min(14.8, Math.max(11.0, coneLen * 0.48));
+      const W = H * 0.56;
+      const rx = Math.cos(turn);
+      const ry = -dir * Math.sin(turn) * Math.sin(el);
+      const ux = -dir * Math.sin(turn) * Math.sin(pitch);
+      const uy = -(Math.cos(pitch) * Math.cos(el) + Math.cos(turn) * Math.sin(pitch) * Math.sin(el));
+      corners = [
+        [x - W * rx + H * ux, y - W * ry + H * uy],
+        [x + W * rx + H * ux, y + W * ry + H * uy],
+        [x + W * rx - H * ux, y + W * ry - H * uy],
+        [x - W * rx - H * ux, y - W * ry - H * uy],
+      ];
+    } else {
+      const h = Math.min(20, coneLen * 0.52);
+      const w = Math.min(5.2, Math.abs(x) * 0.12);
+      corners = [
+        [x - dir * w, y - h],
+        [x + dir * w, y - h * 0.78],
+        [x + dir * w, y + h],
+        [x - dir * w, y + h * 0.78],
+      ];
+    }
+    const baseAng = Math.atan2(y, x);
+    const ranked = corners.map((pt, i) => {
+      let a = Math.atan2(pt[1], pt[0]) - baseAng;
+      while (a > Math.PI) a -= 2 * Math.PI;
+      while (a < -Math.PI) a += 2 * Math.PI;
+      return { pt, a, i };
+    }).sort((p, q) => p.a - q.a);
+    const fmt = pt => `${pt[0].toFixed(2)},${pt[1].toFixed(2)}`;
+    const o1 = fmt(ranked[0].pt);
+    const o2 = fmt(ranked[3].pt);
+    const i1 = fmt(ranked[1].pt);
+    const i2 = fmt(ranked[2].pt);
 
     const aim = svgEl('g', { transform: `translate(${cx} ${cy})`, class: 'rig-sight', color: z.accent });
     const view = svgEl('g', { class: 'rig-cam-assembly' });
-    const rays = `M${a} L0 0 L${c}`;
-    const plane = `M${a} L${b} L${c} L${d} Z`;
+    const rays = `M${o1} L0 0 L${o2}`;
+    const plane = `M${fmt(corners[0])} L${fmt(corners[1])} L${fmt(corners[2])} L${fmt(corners[3])} Z`;
     view.append(
       svgEl('path', { d: rays, class: 'rig-cone' }),
       svgEl('path', { d: rays, class: 'rig-outline' }),
       svgEl('path', { d: rays, class: 'rig-beam' }),
-      svgEl('path', { d: `M${b} L0 0 L${d}`, class: 'rig-inner' }),
+      svgEl('path', { d: `M${i1} L0 0 L${i2}`, class: 'rig-inner' }),
       svgEl('path', { d: plane, class: 'rig-plane' })
     );
     aim.append(view);
     g.append(aim);
 
-    const stand = svgEl('g', { class: 'rig-camera', transform: `translate(${cx} ${cy})` });
-    const floor = svgEl('g', {transform: `translate(${footX-cx} ${footY-cy}) scale(${size})`});
-    floor.append(svgEl('ellipse', {cx: 1, cy: 0, rx: 23, ry: 8, fill: 'url(#camera-contact)'}));
-    if (z.rig_kind.startsWith('orbit')) {
-      floor.append(svgEl('path', {class: 'rig-arc', d: 'M-23 -4 A26 12 0 1 0 23 -4',
-        fill: 'none', stroke: z.accent, 'stroke-linecap': 'round'}));
+    const stand = svgEl('g', { class: 'rig-camera', transform: `translate(${cx} ${cy})`, color: z.accent });
+    const mx = (pose.mountX ?? footX) - cx;
+    const my = (pose.mountY ?? (footY - 48 * size)) - cy;
+    const fx = footX - cx;
+    const fy = footY - cy;
+    const isFloating = !!pose.floating;
+    const topUnits = pose.topUnits ?? (isFloating ? 32 : 34);
+    const hUnits = pose.hUnits ?? (isFloating ? 64 : 160);
+    const floor = svgEl('g', { transform: `translate(${fx} ${fy}) scale(${size})` });
+    floor.append(svgEl('ellipse', {
+      cx: isFloating ? 0 : 1, cy: 0,
+      rx: isFloating ? 18 : 21, ry: isFloating ? 6 : 7.2,
+      fill: 'url(#camera-contact)', opacity: isFloating ? '0.78' : '0.92'
+    }));
+    if (!isFloating) {
+      floor.append(svgEl('ellipse', {
+        cx: 0.5, cy: 0.4, rx: 14.5, ry: 4.8,
+        fill: 'url(#camera-contact)', opacity: '0.88'
+      }));
     }
-    const unit = svgEl('g', {class: 'rig-unit'});
+    if (z.rig_kind.startsWith('orbit')) {
+      floor.append(svgEl('path', { class: 'rig-arc', d: 'M-22 -3 A25 11 0 1 0 22 -3',
+        fill: 'none', stroke: z.accent, 'stroke-linecap': 'round' }));
+    }
+    const unit = svgEl('g', { class: 'rig-unit' });
+    unit.append(floor);
+    if (isFloating) {
+      floor.append(svgEl('circle', { cx: 0, cy: 0, r: 2.3, class: 'rig-ground-dot' }));
+      const stemTop = my + 24 * size;
+      const stemBot = fy - 2.5 * size;
+      if (stemBot > stemTop + 6) {
+        const stem = svgEl('g', { class: 'rig-altitude' });
+        stem.append(
+          svgEl('line', { x1: mx.toFixed(1), y1: stemTop.toFixed(1), x2: fx.toFixed(1), y2: stemBot.toFixed(1), class: 'rig-stem-halo' }),
+          svgEl('line', { x1: mx.toFixed(1), y1: stemTop.toFixed(1), x2: fx.toFixed(1), y2: stemBot.toFixed(1), class: 'rig-stem' })
+        );
+        unit.append(stem);
+      }
+    }
     const image = svgEl('image', {
-      href: `assets/camera-${z.num}.webp`, x: -(dir>0 ? 50 : 14)*size, y: -36*size,
-      width: 64*size, height: 104*size, preserveAspectRatio: 'none'
+      href: `assets/camera-${z.num}.webp?v=20261215e`, x: -(dir > 0 ? 48 : 16) * size, y: -topUnits * size,
+      width: 64 * size, height: hUnits * size, preserveAspectRatio: 'none'
     });
-    unit.append(floor, image);
+    unit.append(image);
     stand.append(unit);
     g.append(stand);
   }
@@ -395,7 +468,9 @@
       btn.append(vf, pin);
 
       btn.addEventListener('pointermove', event => {
-        if (event.pointerType === 'touch' || isMobileSplit() || hoverIntentTimer || hoveredIdx === idx) return;
+        if (event.pointerType === 'touch' || isMobileSplit()) return;
+        clearTimeout(hoverCloseTimer);
+        if (hoverIntentTimer || hoveredIdx === idx) return;
         const delay = hoveredIdx < 0 ? 100 : performance.now() < movingTowardCardUntil ? 300 : 150;
         hoverIntentTimer = setTimeout(() => activateHoverZone(idx), delay);
       });
@@ -642,15 +717,19 @@
 
     const onLeft = previewCardEl.dataset.side === 'left';
     const anchorX = onLeft ? cardRect.right + 3 : cardRect.left - 3;
-    const lane = { '03': 590, '04': 600, '05': 600, '08': 744 }[z.num] || 232;
+    const lane = { '03': 560, '04': 710, '05': 736, '08': 744 }[z.num] || 232;
     const laneY = artRect.top + artRect.height * lane / 900;
-    // Start the leader just outside the camera silhouette, clear of the lens.
+    // Start upward leaders above the floating camera and downward leaders cleanly from
+    // below its ground projection dot so they never double-draw over the altitude stem.
     const pose = cameraPoses[hoveredIdx];
-    const leaderX = pose.footX - (z.num === '06' ? 20 : 0);
-    const leaderY = pose.footY + (lane > pose.footY ? 13 : -73) * pose.size;
+    const anchorBaseX = pose.mountX ?? pose.footX;
+    const anchorBaseY = pose.mountY ?? (pose.footY - 48 * pose.size);
+    const goDown = lane > anchorBaseY;
+    const leaderX = (goDown ? pose.footX : anchorBaseX) + ({ '02': -14, '05': -10, '06': -22, '07': -22, '08': -8 }[z.num] || 0);
+    const leaderY = goDown ? (pose.footY + 8 * pose.size) : (anchorBaseY - 24 * pose.size);
     const camScreenX = artRect.left + artRect.width * leaderX / 1600;
     const camScreenY = artRect.top + artRect.height * leaderY / 900;
-    const bendX = camScreenX + ({ '07': -55, '08': 92 }[z.num] || 0) * artRect.width / 1600;
+    const bendX = camScreenX + ({ '05': -34, '06': -18, '07': -46, '08': -12 }[z.num] || 0) * artRect.width / 1600;
     const anchorY = Math.min(cardRect.bottom - 24, Math.max(cardRect.top + 24, laneY));
     const exitX = anchorX + Math.sign(bendX - anchorX) * Math.min(42, Math.abs(bendX - anchorX) / 3);
     const dStr = `M ${camScreenX} ${camScreenY} L ${bendX} ${laneY} H ${exitX} L ${anchorX} ${anchorY}`;
@@ -1280,7 +1359,7 @@
     if (isMobileSplit() || coarsePointer.matches || hoveredIdx < 0) return;
     clearTimeout(hoverCloseTimer);
     hoverCloseTimer = setTimeout(() => {
-      if (previewCardEl.matches(':hover, :focus-within') || nodeEls[hoveredIdx]?.matches(':hover')) return;
+      if (previewCardEl.matches(':hover, :focus-within') || nodeEls.some(n => n.matches(':hover')) || hoverIntentTimer) return;
       if (performance.now() < movingTowardCardUntil) scheduleClearHover();
       else clearHoverPreview();
     }, 300);

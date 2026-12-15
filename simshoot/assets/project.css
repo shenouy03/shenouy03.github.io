@@ -129,13 +129,16 @@ section[id],
 }
 .author-item a {
   color: inherit;
-  text-decoration: none;
-  border-bottom: 1px dotted transparent;
-  transition: color 0.14s ease, border-color 0.14s ease;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+  text-decoration-skip-ink: auto;
+  text-decoration-color: rgba(22, 26, 33, 0.42);
+  transition: color 0.14s ease, text-decoration-color 0.14s ease;
 }
 .author-item a:hover {
   color: var(--brand-cobalt);
-  border-bottom-color: var(--brand-cobalt);
+  text-decoration-color: var(--brand-cobalt);
 }
 .author-sup {
   font-size: 0.72em;
